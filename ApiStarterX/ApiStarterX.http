@@ -1,0 +1,6 @@
+@ApiStarterX_HostAddress = http://localhost:5137
+
+GET {{ApiStarterX_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
