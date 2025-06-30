@@ -1,4 +1,6 @@
-﻿using APIStarterX.Models;
+﻿using APIStarterX.Data;
+using APIStarterX.Models;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -9,9 +11,11 @@ namespace APIStarterX.Services
     public class JwtService
     {
         private readonly IConfiguration _configuration;
-        public JwtService(IConfiguration configuration) 
+        private readonly AppDbContext _context;
+        public JwtService(IConfiguration configuration, AppDbContext context) 
         { 
             _configuration = configuration;
+            _context = context;
         }
         public async Task<LoginResponseModel?> Authenticate(LoginRequestModel request)
         {
@@ -20,7 +24,8 @@ namespace APIStarterX.Services
                 return null;
             }
             var isAdmin = request.Equals(new LoginRequestModel("admin@psiog.com", "Psiog@123"));
-            if (!isAdmin)
+            var user = await _context.DeveloperModel.FirstOrDefaultAsync(user => user.Email == request.UserName && user.Password == request.Password);
+            if (!isAdmin && user == null)
             {
                 return null;
             }
@@ -34,7 +39,8 @@ namespace APIStarterX.Services
             {
                 Subject = new ClaimsIdentity(new[]
                 {
-                    new Claim(JwtRegisteredClaimNames.Name, request.UserName)
+                    new Claim(JwtRegisteredClaimNames.Name, request.UserName),
+                    new Claim("Role", isAdmin ? "Admin" : user.Role)
                 }),
                 Expires = tokenExpiryTimeStamp,
                 Issuer = issuer,

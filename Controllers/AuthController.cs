@@ -22,9 +22,11 @@ namespace APIStarterX.Controllers
             Log.Information("Authenticating user");
             var result = await _jwtService.Authenticate(request);
             if (result == null)
+            {
                 Log.Error("{@RequestName}: Invalid credentials [{@DateTimeUtc}]",
                     "Get token API", DateTime.UtcNow);
                 return Unauthorized();
+            }
             return result;
         }
     }
