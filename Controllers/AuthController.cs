@@ -2,6 +2,7 @@
 using APIStarterX.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Serilog;
 
 namespace APIStarterX.Controllers
 {
@@ -18,8 +19,11 @@ namespace APIStarterX.Controllers
         [HttpPost("token")]
         public async Task<ActionResult<LoginResponseModel>> Login(LoginRequestModel request)
         {
+            Log.Information("Authenticating user");
             var result = await _jwtService.Authenticate(request);
-            if (result == null) 
+            if (result == null)
+                Log.Error("{@RequestName}: Invalid credentials [{@DateTimeUtc}]",
+                    "Get token API", DateTime.UtcNow);
                 return Unauthorized();
             return result;
         }
