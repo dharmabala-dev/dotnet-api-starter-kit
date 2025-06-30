@@ -1,5 +1,6 @@
 ﻿using APIStarterX.Data;
 using APIStarterX.Models;
+using APIStarterX.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -17,10 +18,12 @@ namespace APIStarterX.Controllers
     public class DeveloperController : ControllerBase
     {
         private readonly AppDbContext _context;
+        private readonly IPasswordHasher _passwordHasher;
 
-        public DeveloperController(AppDbContext context)
+        public DeveloperController(AppDbContext context, IPasswordHasher passwordHasher)
         {
             _context = context;
+            _passwordHasher = passwordHasher;
         }
 
         // GET: api/DeveloperModel
@@ -54,6 +57,7 @@ namespace APIStarterX.Controllers
                 return BadRequest();
             }
 
+            developerModel.Password = _passwordHasher.Hash(developerModel.Password);
             _context.Entry(developerModel).State = EntityState.Modified;
 
             try
@@ -80,6 +84,7 @@ namespace APIStarterX.Controllers
         [HttpPost]
         public async Task<ActionResult<DeveloperModel>> PostDeveloperModel(DeveloperModel developerModel)
         {
+            developerModel.Password = _passwordHasher.Hash(developerModel.Password);
             _context.DeveloperModel.Add(developerModel);
             await _context.SaveChangesAsync();
 

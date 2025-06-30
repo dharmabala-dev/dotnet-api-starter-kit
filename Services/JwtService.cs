@@ -12,10 +12,12 @@ namespace APIStarterX.Services
     {
         private readonly IConfiguration _configuration;
         private readonly AppDbContext _context;
-        public JwtService(IConfiguration configuration, AppDbContext context) 
+        private readonly IPasswordHasher _passwordHasher;
+        public JwtService(IConfiguration configuration, AppDbContext context, IPasswordHasher passwordHasher) 
         { 
             _configuration = configuration;
             _context = context;
+            _passwordHasher = passwordHasher;
         }
         public async Task<LoginResponseModel?> Authenticate(LoginRequestModel request)
         {
@@ -24,8 +26,17 @@ namespace APIStarterX.Services
                 return null;
             }
             var isAdmin = request.Equals(new LoginRequestModel("admin@psiog.com", "Psiog@123"));
-            var user = await _context.DeveloperModel.FirstOrDefaultAsync(user => user.Email == request.UserName && user.Password == request.Password);
-            if (!isAdmin && user == null)
+            var user = await _context.DeveloperModel.FirstOrDefaultAsync(user => user.Email == request.UserName);
+            bool userVerified = false;
+            if (user != null)
+            {
+                userVerified = _passwordHasher.Verify(request.Password, user.Password);
+                if (!userVerified)
+                {
+                    return null;
+                }
+            }
+            else if (!isAdmin)
             {
                 return null;
             }
