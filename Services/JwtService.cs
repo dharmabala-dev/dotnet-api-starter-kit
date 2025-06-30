@@ -19,7 +19,7 @@ namespace APIStarterX.Services
             {
                 return null;
             }
-            var isAdmin = request.UserName == "admin@psiog.com" && request.Password == "Psiog@123";
+            var isAdmin = request.Equals(new LoginRequestModel("admin@psiog.com", "Psiog@123"));
             if (!isAdmin)
             {
                 return null;

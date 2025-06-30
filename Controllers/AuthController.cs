@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace APIStarterX.Controllers
 {
     [ApiController]
-    [Route("api/auth")]
+    [Route("auth")]
     public class AuthController : Controller
     {
         private readonly JwtService _jwtService;
@@ -15,7 +15,7 @@ namespace APIStarterX.Controllers
             _jwtService = jwtService;
 
         [AllowAnonymous]
-        [HttpPost("Login")]
+        [HttpPost("token")]
         public async Task<ActionResult<LoginResponseModel>> Login(LoginRequestModel request)
         {
             var result = await _jwtService.Authenticate(request);

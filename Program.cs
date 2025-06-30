@@ -1,5 +1,7 @@
+using APIStarterX.Data;
 using APIStarterX.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
@@ -60,6 +62,9 @@ builder.Services.AddAuthentication(options =>
 });
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<JwtService>();
+builder.Services.AddDbContext<AppDbContext>(options =>
+options.UseInMemoryDatabase(builder.Configuration.GetConnectionString("Test"))
+);
 
 var app = builder.Build();
 
