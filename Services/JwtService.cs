@@ -25,7 +25,6 @@ namespace APIStarterX.Services
             {
                 return null;
             }
-            var isAdmin = request.Equals(new LoginRequestModel("admin@psiog.com", "Psiog@123"));
             var user = await _context.DeveloperModel.FirstOrDefaultAsync(user => user.Email == request.UserName);
             bool userVerified = false;
             if (user != null)
@@ -35,8 +34,7 @@ namespace APIStarterX.Services
                 {
                     return null;
                 }
-            }
-            else if (!isAdmin)
+            } else
             {
                 return null;
             }
@@ -51,7 +49,7 @@ namespace APIStarterX.Services
                 Subject = new ClaimsIdentity(new[]
                 {
                     new Claim(JwtRegisteredClaimNames.Name, request.UserName),
-                    new Claim("Role", isAdmin ? "Admin" : user.Role)
+                    new Claim("Role", user.Role)
                 }),
                 Expires = tokenExpiryTimeStamp,
                 Issuer = issuer,
