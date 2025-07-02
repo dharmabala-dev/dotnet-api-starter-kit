@@ -1,0 +1,310 @@
+openapi: 3.0.4
+info:
+  title: Developer Portal API
+  description: API spec for developer onboarding and authentication
+  version: 1.0.0
+servers:
+  - url: /api/v1
+paths:
+  /auth/token:
+    post:
+      tags: [Auth]
+      summary: Generate JWT token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequestModel'
+      responses:
+        '200':
+          description: JWT token generated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponseModel'
+        '401':
+          description: Invalid credentials
+
+  /developer:
+    get:
+      tags: [Developer]
+      summary: Get all developers
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of developers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DeveloperModel'
+        '401':
+          description: Unauthorized
+    post:
+      tags: [Developer]
+      summary: Create a new developer
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeveloperModel'
+      responses:
+        '201':
+          description: Developer created
+        '401':
+          description: Unauthorized
+
+  /developer/{id}:
+    get:
+      tags: [Developer]
+      summary: Get a developer by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Developer found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeveloperModel'
+        '404':
+          description: Developer not found
+        '401':
+          description: Unauthorized
+
+    put:
+      tags: [Developer]
+      summary: Update a developer by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeveloperModel'
+      responses:
+        '204':
+          description: Developer updated
+        '400':
+          description: ID mismatch or invalid data
+        '404':
+          description: Developer not found
+        '401':
+          description: Unauthorized
+
+    delete:
+      tags: [Developer]
+      summary: Delete a developer by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Developer deleted
+        '404':
+          description: Developer not found
+        '401':
+          description: Unauthorized
+
+  /training:
+    get:
+      tags: [Training]
+      summary: Get all trainings
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of trainings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TrainingModel'
+        '403':
+          description: Forbidden (Admin only)
+        '401':
+          description: Unauthorized
+    post:
+      tags: [Training]
+      summary: Create a training module
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrainingModel'
+      responses:
+        '201':
+          description: Training created
+        '403':
+          description: Forbidden (Admin only)
+        '401':
+          description: Unauthorized
+
+  /training/{id}:
+    get:
+      tags: [Training]
+      summary: Get a training by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Training found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingModel'
+        '404':
+          description: Training not found
+        '403':
+          description: Forbidden
+        '401':
+          description: Unauthorized
+
+    put:
+      tags: [Training]
+      summary: Update a training
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrainingModel'
+      responses:
+        '204':
+          description: Training updated
+        '400':
+          description: ID mismatch or invalid data
+        '404':
+          description: Training not found
+        '403':
+          description: Forbidden
+        '401':
+          description: Unauthorized
+
+    delete:
+      tags: [Training]
+      summary: Delete a training
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Training deleted
+        '404':
+          description: Training not found
+        '403':
+          description: Forbidden
+        '401':
+          description: Unauthorized
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    LoginRequestModel:
+      type: object
+      required: [userName, password]
+      properties:
+        userName:
+          type: string
+        password:
+          type: string
+
+    LoginResponseModel:
+      type: object
+      properties:
+        userName:
+          type: string
+        accessToken:
+          type: string
+        expiresIn:
+          type: integer
+
+    DeveloperModel:
+      type: object
+      required: [fullName, email, password]
+      properties:
+        id:
+          type: integer
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+        role:
+          type: string
+        dateOfJoining:
+          type: string
+          format: date
+        training:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrainingModel'
+
+    TrainingModel:
+      type: object
+      required: [moduleName, assignedDate]
+      properties:
+        id:
+          type: integer
+        moduleName:
+          type: string
+        isCompleted:
+          type: boolean
+        assignedDate:
+          type: string
+          format: date
+        developerId:
+          type: integer

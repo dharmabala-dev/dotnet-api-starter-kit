@@ -1,6 +1,5 @@
 ﻿using APIStarterX.Data;
 using APIStarterX.Models;
-using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -8,7 +7,6 @@ using Microsoft.EntityFrameworkCore;
 namespace APIStarterX.Controllers.v1
 {
     [Route("api/v{version:apiVersion}/[controller]")]
-    [ApiVersion("1.0")]
     [ApiController]
     [Authorize(Policy = "Admin")]
     public class TrainingController : ControllerBase

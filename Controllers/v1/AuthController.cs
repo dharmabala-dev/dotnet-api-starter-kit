@@ -1,6 +1,5 @@
 ﻿using APIStarterX.Models;
 using APIStarterX.Services;
-using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Serilog;
@@ -9,7 +8,6 @@ namespace APIStarterX.Controllers.v1
 {
     [ApiController]
     [Route("api/v{version:apiVersion}/auth")]
-    [ApiVersion("1.0")]
     public class AuthController : Controller
     {
         private readonly JwtService _jwtService;

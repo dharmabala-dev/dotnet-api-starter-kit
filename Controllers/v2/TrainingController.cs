@@ -1,19 +1,12 @@
 ﻿using APIStarterX.Data;
 using APIStarterX.Models;
-using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace APIStarterX.Controllers.v2
 {
     [Route("api/v{version:apiVersion}/[controller]")]
-    [ApiVersion("2.0")]
     [ApiController]
     [Authorize(Policy = "Admin")]
     public class TrainingController : ControllerBase

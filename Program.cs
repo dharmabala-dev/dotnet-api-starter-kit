@@ -1,10 +1,8 @@
 using APIStarterX.Data;
 using APIStarterX.Middlewares;
 using APIStarterX.Models;
-using APIStarterX.OpenApi;
 using APIStarterX.Services;
 using Asp.Versioning;
-using Asp.Versioning.ApiExplorer;
 using Asp.Versioning.Conventions;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -29,12 +27,7 @@ builder.Services.AddApiVersioning(options =>
 }).AddMvc(options =>
 {
     options.Conventions.Add(new VersionByNamespaceConvention());
-}).AddApiExplorer(options =>
-{
-    options.GroupNameFormat = "'v'VVV";
-    options.SubstituteApiVersionInUrl = true;
 });
-builder.Services.ConfigureOptions<ConfigureSwaggerGenOptions>();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -98,7 +91,11 @@ builder.Host.UseSerilog((context, configuration) =>
 builder.Services.AddTransient<ExceptionHandlingMiddleware>();
 
 var app = builder.Build();
-
+app.UseStaticFiles(new StaticFileOptions
+{
+    ServeUnknownFileTypes = true,
+    DefaultContentType = "application/yaml"
+});
 using ( var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -123,14 +120,9 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI(options =>
     {
-        IReadOnlyList<ApiVersionDescription> descriptions = app.DescribeApiVersions();
-        foreach (ApiVersionDescription description in descriptions)
-        {
-            options.SwaggerEndpoint(
-                $"/swagger/{description.GroupName}/swagger.json",
-                $"ApiStarterX v{description.ApiVersion}"
-            );
-        }
+        options.SwaggerEndpoint("/swagger/apiStarterX_v1.yaml", "ApiSarterX v1");
+        options.SwaggerEndpoint("/swagger/apiStarterX_v2.yaml", "ApiSarterX v2");
+        options.RoutePrefix = "swagger";
     });
 }
 
