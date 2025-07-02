@@ -40,7 +40,7 @@ namespace APIStarterX.Controllers.v2
 
             if (trainingModel == null)
             {
-                return NotFound();
+                throw new KeyNotFoundException($"Training Module with ID {id} not found");
             }
 
             return trainingModel;
@@ -53,7 +53,7 @@ namespace APIStarterX.Controllers.v2
         {
             if (id != trainingModel.Id)
             {
-                return BadRequest();
+                throw new ArgumentException($"The Id '{trainingModel.Id}' sent in the request body doesn't match with the Id '{id}' specified in the URL");
             }
 
             _context.Entry(trainingModel).State = EntityState.Modified;
@@ -66,7 +66,7 @@ namespace APIStarterX.Controllers.v2
             {
                 if (!TrainingModelExists(id))
                 {
-                    return NotFound();
+                    throw new KeyNotFoundException($"Training Module with ID {id} not found");
                 }
                 else
                 {
@@ -95,7 +95,7 @@ namespace APIStarterX.Controllers.v2
             var trainingModel = await _context.TrainingModel.FindAsync(id);
             if (trainingModel == null)
             {
-                return NotFound();
+                throw new KeyNotFoundException($"Training Module with ID {id} not found");
             }
 
             _context.TrainingModel.Remove(trainingModel);

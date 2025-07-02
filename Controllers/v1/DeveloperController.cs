@@ -3,13 +3,8 @@ using APIStarterX.Models;
 using APIStarterX.Services;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace APIStarterX.Controllers.v1
 {
@@ -43,7 +38,7 @@ namespace APIStarterX.Controllers.v1
 
             if (developerModel == null)
             {
-                return NotFound();
+                throw new KeyNotFoundException($"Developer with ID {id} not found");
             }
 
             return developerModel;
@@ -56,7 +51,7 @@ namespace APIStarterX.Controllers.v1
         {
             if (id != developerModel.Id)
             {
-                return BadRequest();
+                throw new ArgumentException($"The Id '{developerModel.Id}' sent in the request body doesn't match with the Id '{id}' specified in the URL");
             }
 
             developerModel.Password = _passwordHasher.Hash(developerModel.Password);
@@ -70,7 +65,7 @@ namespace APIStarterX.Controllers.v1
             {
                 if (!DeveloperModelExists(id))
                 {
-                    return NotFound();
+                    throw new KeyNotFoundException($"Developer with ID {id} not found");
                 }
                 else
                 {
@@ -100,7 +95,7 @@ namespace APIStarterX.Controllers.v1
             var developerModel = await _context.DeveloperModel.FindAsync(id);
             if (developerModel == null)
             {
-                return NotFound();
+                throw new KeyNotFoundException($"Developer with ID {id} not found");
             }
 
             _context.DeveloperModel.Remove(developerModel);

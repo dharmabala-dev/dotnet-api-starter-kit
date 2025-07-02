@@ -43,7 +43,7 @@ namespace APIStarterX.Controllers.v2
 
             if (developerModel == null)
             {
-                return NotFound();
+                throw new KeyNotFoundException($"Developer with ID {id} not found");
             }
 
             return developerModel;
@@ -56,7 +56,7 @@ namespace APIStarterX.Controllers.v2
         {
             if (id != developerModel.Id)
             {
-                return BadRequest();
+                throw new ArgumentException($"The Id '{developerModel.Id}' sent in the request body doesn't match with the Id '{id}' specified in the URL");
             }
 
             developerModel.Password = _passwordHasher.Hash(developerModel.Password);
@@ -70,7 +70,7 @@ namespace APIStarterX.Controllers.v2
             {
                 if (!DeveloperModelExists(id))
                 {
-                    return NotFound();
+                    throw new KeyNotFoundException($"Developer with ID {id} not found");
                 }
                 else
                 {
@@ -100,7 +100,7 @@ namespace APIStarterX.Controllers.v2
             var developerModel = await _context.DeveloperModel.FindAsync(id);
             if (developerModel == null)
             {
-                return NotFound();
+                throw new KeyNotFoundException($"Developer with ID {id} not found");
             }
 
             _context.DeveloperModel.Remove(developerModel);

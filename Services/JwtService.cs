@@ -32,11 +32,11 @@ namespace APIStarterX.Services
                 userVerified = _passwordHasher.Verify(request.Password, user.Password);
                 if (!userVerified)
                 {
-                    return null;
+                    throw new UnauthorizedAccessException("Incorrect password");
                 }
             } else
             {
-                return null;
+                throw new UnauthorizedAccessException("Invalid credentials");
             }
             var issuer = _configuration["JwtConfig:Issuer"];
             var audience = _configuration["JwtConfig:Audience"];

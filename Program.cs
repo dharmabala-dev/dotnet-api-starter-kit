@@ -1,4 +1,5 @@
 using APIStarterX.Data;
+using APIStarterX.Middlewares;
 using APIStarterX.Models;
 using APIStarterX.OpenApi;
 using APIStarterX.Services;
@@ -94,6 +95,7 @@ options.UseInMemoryDatabase(builder.Configuration.GetConnectionString("Database"
 );
 builder.Host.UseSerilog((context, configuration) =>
     configuration.ReadFrom.Configuration(context.Configuration));
+builder.Services.AddTransient<ExceptionHandlingMiddleware>();
 
 var app = builder.Build();
 
@@ -135,6 +137,8 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseAuthorization();
+
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 app.MapControllers();
 
