@@ -94,7 +94,7 @@ var app = builder.Build();
 app.UseStaticFiles(new StaticFileOptions
 {
     ServeUnknownFileTypes = true,
-    DefaultContentType = "application/yaml"
+    DefaultContentType = "application/yml"
 });
 using ( var scope = app.Services.CreateScope())
 {
@@ -120,8 +120,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI(options =>
     {
-        options.SwaggerEndpoint("/swagger/apiStarterX_v1.yaml", "ApiSarterX v1");
-        options.SwaggerEndpoint("/swagger/apiStarterX_v2.yaml", "ApiSarterX v2");
+        options.SwaggerEndpoint("/swagger/apiStarterX_v1.yml", "ApiSarterX v1");
+        options.SwaggerEndpoint("/swagger/apiStarterX_v2.yml", "ApiSarterX v2");
         options.RoutePrefix = "swagger";
     });
 }

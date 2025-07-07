@@ -7,6 +7,7 @@
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
 WORKDIR /app
 EXPOSE 8080
+EXPOSE 8081
 
 
 # This stage is used to build the service project
@@ -17,12 +18,12 @@ COPY ["APIStarterX.csproj", "."]
 RUN dotnet restore "./APIStarterX.csproj"
 COPY . .
 WORKDIR "/src/."
-RUN dotnet build "./APIStarterX.csproj" -c %BUILD_CONFIGURATION% -o /app/build
+RUN dotnet build "./APIStarterX.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 # This stage is used to publish the service project to be copied to the final stage
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "./APIStarterX.csproj" -c %BUILD_CONFIGURATION% -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "./APIStarterX.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
 # This stage is used in production or when running from VS in regular mode (Default when not using the Debug configuration)
 FROM base AS final

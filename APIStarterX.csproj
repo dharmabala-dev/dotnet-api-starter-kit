@@ -24,10 +24,10 @@
   </ItemGroup>
 
   <ItemGroup>
-	  <None Include="wwwroot\swagger\apiStarterX_v1.yaml">
+	  <None Include="wwwroot\swagger\apiStarterX_v1.yml">
 		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
-	  <None Include="wwwroot\swagger\apiStarterX_v2.yaml">
+	  <None Include="wwwroot\swagger\apiStarterX_v2.yml">
 		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
   </ItemGroup>
