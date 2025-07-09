@@ -4,6 +4,7 @@ using APIStarterX.Models;
 using APIStarterX.Services;
 using Asp.Versioning;
 using Asp.Versioning.Conventions;
+using DotNetEnv.Configuration;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -12,7 +13,7 @@ using Serilog;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
-
+builder.Configuration.AddDotNetEnv();
 // Add services to the container.
 
 builder.Services.AddControllers();
