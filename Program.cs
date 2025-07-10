@@ -84,6 +84,7 @@ builder.Services.AddAuthorization(options =>
 });
 builder.Services.AddSingleton<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<JwtService>();
+builder.Services.AddScoped<IAuditLogService, AuditLogService>();
 builder.Services.AddDbContext<AppDbContext>(options =>
 options.UseInMemoryDatabase(builder.Configuration.GetConnectionString("Database"))
 );

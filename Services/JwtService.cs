@@ -48,7 +48,7 @@ namespace APIStarterX.Services
             {
                 Subject = new ClaimsIdentity(new[]
                 {
-                    new Claim(JwtRegisteredClaimNames.Name, request.UserName),
+                    new Claim("User_id", user.Id.ToString()),
                     new Claim("Role", user.Role)
                 }),
                 Expires = tokenExpiryTimeStamp,

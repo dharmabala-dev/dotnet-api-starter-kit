@@ -1,4 +1,5 @@
-﻿
+﻿using APIStarterX.Models;
+using APIStarterX.Services;
 using Microsoft.AspNetCore.Mvc;
 using Serilog;
 using System.Net;
@@ -8,11 +9,18 @@ namespace APIStarterX.Middlewares
 {
     public class ExceptionHandlingMiddleware : IMiddleware
     {
+        private readonly IAuditLogService _auditLogService;
+        public ExceptionHandlingMiddleware(IAuditLogService auditLogService)
+        {
+            _auditLogService = auditLogService;
+        }
+
         public async Task InvokeAsync(HttpContext context, RequestDelegate next)
         {
             try
             {
                 await next(context);
+                await constructAuditLogs(context);
             }
             catch (Exception ex)
             {
@@ -25,6 +33,7 @@ namespace APIStarterX.Middlewares
 
                 string json = JsonSerializer.Serialize(problem);
                 await context.Response.WriteAsync(json);
+                await constructAuditLogs(context, ex);
             }
         }
 
@@ -53,6 +62,31 @@ namespace APIStarterX.Middlewares
                 Type = exception.GetType().Name,
                 Detail = exception.Message
             };
+        }
+
+        private async Task constructAuditLogs(HttpContext context, Exception ex = null)
+        {
+            var requestInfo = new RequestInfo
+            {
+                Method = context.Request.Method,
+                Path = context.Request.Path,
+                Query = context.Request.QueryString.ToString()
+            };
+            var responseInfo = new ResponseInfo
+            {
+                StatusCode = context.Response.StatusCode,
+                Message = ex?.Message
+            };
+            var user_id = context.User.Claims.FirstOrDefault(claim => claim.Type == "User_id")?.Value;
+            var auditLog = new AuditLogModel
+            {
+                UserId = int.TryParse(user_id, out var id) ? id : null,
+                RequestInfo = requestInfo,
+                ResponseInfo = responseInfo,
+                CreatedAt = DateTime.UtcNow,
+            };
+            var auditresponse = await _auditLogService.CreateLogAsync(auditLog);
+            Log.Information("Audit Log: {log}", JsonSerializer.Serialize(auditresponse));
         }
     }
 }

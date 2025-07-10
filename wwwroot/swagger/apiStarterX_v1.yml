@@ -244,6 +244,24 @@ paths:
         '401':
           description: Unauthorized
 
+  /audit/logs:
+    get:
+      tags: [Audit]
+      summary: Get all audit logs
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of audit logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AuditLogModel'
+        '401':
+          description: Unauthorized
+
 components:
   securitySchemes:
     bearerAuth:
@@ -308,3 +326,39 @@ components:
           format: date
         developerId:
           type: integer
+
+    AuditLogModel:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+          nullable: true
+        requestInfo:
+          $ref: '#/components/schemas/RequestInfo'
+        responseInfo:
+          $ref: '#/components/schemas/ResponseInfo'
+        createdAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    RequestInfo:
+      type: object
+      properties:
+        method:
+          type: string
+        path:
+          type: string
+        query:
+          type: string
+
+    ResponseInfo:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+        message:
+          type: string
+          nullable: true
