@@ -10,17 +10,17 @@ namespace APIStarterX.Controllers.v2
     [Route("api/v{version:apiVersion}/auth")]
     public class AuthController : Controller
     {
-        private readonly JwtService _jwtService;
+        private readonly AuthService _authService;
 
-        public AuthController(JwtService jwtService) =>
-            _jwtService = jwtService;
+        public AuthController(AuthService authService) =>
+            _authService = authService;
 
         [AllowAnonymous]
         [HttpPost("token")]
         public async Task<ActionResult<LoginResponseModel>> Login(LoginRequestModel request)
         {
             Log.Information("Authenticating user");
-            var result = await _jwtService.Authenticate(request);
+            var result = await _authService.Authenticate(request);
             return result;
         }
     }

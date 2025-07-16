@@ -2,8 +2,10 @@
 
 namespace APIStarterX.Services
 {
-    public interface IAuditLogService
+    public interface IAuditService
     {
         Task<AuditLogModel> CreateLogAsync(AuditLogModel log);
+
+        Task<IEnumerable<AuditLogModel>> GetAllLogsAsync();
     }
 }

@@ -14,7 +14,5 @@ namespace APIStarterX.Models
         public string Password { get; set; }
         public string Role { get; set; }
         public DateTime? DateOfJoining { get; set; }
-        public List<TrainingModel> Training { get; set; } = new List<TrainingModel>();
-
     }
 }

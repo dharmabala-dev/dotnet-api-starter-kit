@@ -4,10 +4,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace APIStarterX.Services
 {
-    public class AuditLogService : IAuditLogService
+    public class AuditService : IAuditService
     {
         private readonly AppDbContext _context;
-        public AuditLogService(AppDbContext context)
+        public AuditService(AppDbContext context)
         {
             _context = context;
         }
@@ -25,6 +25,11 @@ namespace APIStarterX.Services
             _context.AuditLogs.Add(auditLogModel);
             await _context.SaveChangesAsync();
             return auditLogModel;
+        }
+
+        public async Task<IEnumerable<AuditLogModel>> GetAllLogsAsync()
+        {
+            return await _context.AuditLogs.ToListAsync();
         }
     }
 }

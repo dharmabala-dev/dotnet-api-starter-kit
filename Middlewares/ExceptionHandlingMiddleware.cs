@@ -9,10 +9,10 @@ namespace APIStarterX.Middlewares
 {
     public class ExceptionHandlingMiddleware : IMiddleware
     {
-        private readonly IAuditLogService _auditLogService;
-        public ExceptionHandlingMiddleware(IAuditLogService auditLogService)
+        private readonly IAuditService _auditService;
+        public ExceptionHandlingMiddleware(IAuditService auditService)
         {
-            _auditLogService = auditLogService;
+            _auditService = auditService;
         }
 
         public async Task InvokeAsync(HttpContext context, RequestDelegate next)
@@ -85,8 +85,7 @@ namespace APIStarterX.Middlewares
                 ResponseInfo = responseInfo,
                 CreatedAt = DateTime.UtcNow,
             };
-            var auditresponse = await _auditLogService.CreateLogAsync(auditLog);
-            Log.Information("Audit Log: {log}", JsonSerializer.Serialize(auditresponse));
+            var auditresponse = await _auditService.CreateLogAsync(auditLog);
         }
     }
 }

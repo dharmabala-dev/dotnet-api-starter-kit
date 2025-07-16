@@ -1,28 +1,28 @@
-﻿using APIStarterX.Data;
-using APIStarterX.Models;
+﻿using APIStarterX.Models;
+using APIStarterX.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace APIStarterX.Controllers.v1
 {
     [Route("api/v{version:apiVersion}/audit")]
     [ApiController]
     [Authorize(Policy = "Admin")]
-    public class AuditLogController : ControllerBase
+    public class AuditController : ControllerBase
     {
-        private readonly AppDbContext _context;
+        private readonly IAuditService _auditService;
 
-        public AuditLogController(AppDbContext context)
+        public AuditController(IAuditService auditService)
         {
-            _context = context;
+            _auditService = auditService;
         }
 
         // GET: api/AuditLog
         [HttpGet("logs")]
         public async Task<ActionResult<IEnumerable<AuditLogModel>>> GetAuditLogs()
         {
-            return await _context.AuditLogs.ToListAsync();
+            var logs = await _auditService.GetAllLogsAsync();
+            return Ok(logs);
         }
     }
 }

@@ -1,70 +1,73 @@
-﻿using APIStarterX.Data;
-using APIStarterX.Models;
+﻿using APIStarterX.Models;
+using APIStarterX.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace APIStarterX.Controllers.v2
 {
     [Route("api/v{version:apiVersion}/[controller]")]
     [ApiController]
-    [Authorize(Policy = "Admin")]
+    [Authorize]
     public class TrainingController : ControllerBase
     {
-        private readonly AppDbContext _context;
+        private readonly ITrainingService _trainingService;
+        private readonly IDeveloperService _developerService;
 
-        public TrainingController(AppDbContext context)
+        public TrainingController(ITrainingService trainingService, IDeveloperService developerService)
         {
-            _context = context;
+            _trainingService = trainingService;
+            _developerService = developerService;
         }
 
         // GET: api/Training
         [HttpGet]
         public async Task<ActionResult<IEnumerable<TrainingModel>>> GetTrainingModel()
         {
-            return await _context.TrainingModel.ToListAsync();
+            var trainings = await _trainingService.GetAllTrainingsAsync();
+
+            return Ok(trainings);
         }
 
         // GET: api/Training/5
         [HttpGet("{id}")]
         public async Task<ActionResult<TrainingModel>> GetTrainingModel(int id)
         {
-            var trainingModel = await _context.TrainingModel.FindAsync(id);
+            var training = await _trainingService.GetTrainingAsync(id);
 
-            if (trainingModel == null)
+            if (training == null)
             {
-                throw new KeyNotFoundException($"Training Module with ID {id} not found");
+                throw new KeyNotFoundException($"Training module with ID {id} not found");
             }
 
-            return trainingModel;
+            return training;
         }
 
         // PUT: api/Training/5
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPut("{id}")]
-        public async Task<IActionResult> PutTrainingModel(int id, TrainingModel trainingModel)
+        [Authorize(Policy = "Admin")]
+        public async Task<IActionResult> PutTrainingModel(int id, TrainingModel training)
         {
-            if (id != trainingModel.Id)
+            if (training.Id == 0)
             {
-                throw new ArgumentException($"The Id '{trainingModel.Id}' sent in the request body doesn't match with the Id '{id}' specified in the URL");
+                training.Id = id;
             }
 
-            _context.Entry(trainingModel).State = EntityState.Modified;
-
-            try
+            if (id != training.Id)
             {
-                await _context.SaveChangesAsync();
+                throw new ArgumentException($"The Id '{training.Id}' sent in the request body doesn't match with the Id '{id}' specified in the URL");
             }
-            catch (DbUpdateConcurrencyException)
+
+            if (!_developerService.DeveloperExists(training.DeveloperId))
             {
-                if (!TrainingModelExists(id))
-                {
-                    throw new KeyNotFoundException($"Training Module with ID {id} not found");
-                }
-                else
-                {
-                    throw;
-                }
+                throw new KeyNotFoundException($"Developer with ID {training.DeveloperId} not found");
+            }
+
+            var updated = await _trainingService.UpdateTrainingAsync(training);
+
+            if (updated == null)
+            {
+                throw new KeyNotFoundException($"Training module with ID {training.Id} not found");
             }
 
             return NoContent();
@@ -73,33 +76,37 @@ namespace APIStarterX.Controllers.v2
         // POST: api/Training
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPost]
-        public async Task<ActionResult<TrainingModel>> PostTrainingModel(TrainingModel trainingModel)
+        [Authorize(Policy = "Admin")]
+        public async Task<ActionResult<TrainingModel>> PostTrainingModel(TrainingModel training)
         {
-            _context.TrainingModel.Add(trainingModel);
-            await _context.SaveChangesAsync();
+            if (!_developerService.DeveloperExists(training.DeveloperId))
+            {
+                throw new KeyNotFoundException($"Developer with ID {training.DeveloperId} not found");
+            }
 
-            return CreatedAtAction("GetTrainingModel", new { id = trainingModel.Id }, trainingModel);
+            var created = await _trainingService.CreateTrainingAsync(training);
+
+            if (created == null)
+            {
+                throw new ArgumentException($"Training module with ID {training.Id} already exists");
+            }
+
+            return CreatedAtAction("GetTrainingModel", new { id = created.Id }, created);
         }
 
         // DELETE: api/Training/5
         [HttpDelete("{id}")]
+        [Authorize(Policy = "Admin")]
         public async Task<IActionResult> DeleteTrainingModel(int id)
         {
-            var trainingModel = await _context.TrainingModel.FindAsync(id);
-            if (trainingModel == null)
+            var deleted = await _trainingService.RemoveTrainingAsync(id);
+
+            if (!deleted)
             {
-                throw new KeyNotFoundException($"Training Module with ID {id} not found");
+                throw new KeyNotFoundException($"Training module with ID {id} not found");
             }
 
-            _context.TrainingModel.Remove(trainingModel);
-            await _context.SaveChangesAsync();
-
             return NoContent();
-        }
-
-        private bool TrainingModelExists(int id)
-        {
-            return _context.TrainingModel.Any(e => e.Id == id);
         }
     }
 }

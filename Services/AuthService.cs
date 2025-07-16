@@ -8,12 +8,12 @@ using System.Text;
 
 namespace APIStarterX.Services
 {
-    public class JwtService
+    public class AuthService
     {
         private readonly IConfiguration _configuration;
         private readonly AppDbContext _context;
         private readonly IPasswordHasher _passwordHasher;
-        public JwtService(IConfiguration configuration, AppDbContext context, IPasswordHasher passwordHasher) 
+        public AuthService(IConfiguration configuration, AppDbContext context, IPasswordHasher passwordHasher) 
         { 
             _configuration = configuration;
             _context = context;

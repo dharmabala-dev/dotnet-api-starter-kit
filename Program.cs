@@ -83,8 +83,10 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("Admin", policy => policy.RequireClaim("Role", "Admin"));
 });
 builder.Services.AddSingleton<IPasswordHasher, PasswordHasher>();
-builder.Services.AddScoped<JwtService>();
-builder.Services.AddScoped<IAuditLogService, AuditLogService>();
+builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<IAuditService, AuditService>();
+builder.Services.AddScoped<IDeveloperService, DeveloperService>();
+builder.Services.AddScoped<ITrainingService, TrainingService>();
 builder.Services.AddDbContext<AppDbContext>(options =>
 options.UseInMemoryDatabase(builder.Configuration.GetConnectionString("Database"))
 );
@@ -107,11 +109,10 @@ using ( var scope = app.Services.CreateScope())
     {
         Id = 1,
         FullName = "Admin",
-        Email = "admin@psiog.com",
+        Email = builder.Configuration["Admin:Username"],
         Role = "Admin",
-        Password = passwordHasher.Hash("Psiog@123"),
-        DateOfJoining = DateTime.UtcNow,
-        Training = []
+        Password = passwordHasher.Hash(builder.Configuration["Admin:Password"]),
+        DateOfJoining = DateTime.UtcNow
     });
     db.SaveChanges();
 }

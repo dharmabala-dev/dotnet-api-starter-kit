@@ -306,10 +306,6 @@ components:
         dateOfJoining:
           type: string
           format: date
-        training:
-          type: array
-          items:
-            $ref: '#/components/schemas/TrainingModel'
 
     TrainingModel:
       type: object

@@ -1,9 +1,8 @@
-﻿using APIStarterX.Data;
-using APIStarterX.Models;
+﻿using APIStarterX.Models;
 using APIStarterX.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+using Serilog;
 
 namespace APIStarterX.Controllers.v1
 {
@@ -12,63 +11,63 @@ namespace APIStarterX.Controllers.v1
     [Authorize]
     public class DeveloperController : ControllerBase
     {
-        private readonly AppDbContext _context;
-        private readonly IPasswordHasher _passwordHasher;
+        private readonly IDeveloperService _developerService;
 
-        public DeveloperController(AppDbContext context, IPasswordHasher passwordHasher)
+        public DeveloperController(IDeveloperService developerService)
         {
-            _context = context;
-            _passwordHasher = passwordHasher;
+            _developerService = developerService;
         }
 
         // GET: api/DeveloperModel
         [HttpGet]
         public async Task<ActionResult<IEnumerable<DeveloperModel>>> GetDeveloperModel()
         {
-            return await _context.DeveloperModel.ToListAsync();
+            var developers = await _developerService.GetAllDevelopersAsync();
+
+            return Ok(developers);
         }
 
         // GET: api/DeveloperModel/5
         [HttpGet("{id}")]
         public async Task<ActionResult<DeveloperModel>> GetDeveloperModel(int id)
         {
-            var developerModel = await _context.DeveloperModel.FindAsync(id);
+            var developer = await _developerService.GetDeveloperAsync(id);
 
-            if (developerModel == null)
+            if (developer == null)
             {
                 throw new KeyNotFoundException($"Developer with ID {id} not found");
             }
 
-            return developerModel;
+            var exists = _developerService.DeveloperExists(id);
+            if (exists)
+            {
+                Log.Information($"Exist: {exists}");
+            }
+
+            return developer;
         }
 
         // PUT: api/DeveloperModel/5
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPut("{id}")]
-        public async Task<IActionResult> PutDeveloperModel(int id, DeveloperModel developerModel)
+        [Authorize(Policy = "Admin")]
+        public async Task<IActionResult> PutDeveloperModel(int id, DeveloperModel developer)
         {
-            if (id != developerModel.Id)
+            if (developer.Id == 0)
             {
-                throw new ArgumentException($"The Id '{developerModel.Id}' sent in the request body doesn't match with the Id '{id}' specified in the URL");
+                developer.Id = id;
             }
 
-            developerModel.Password = _passwordHasher.Hash(developerModel.Password);
-            _context.Entry(developerModel).State = EntityState.Modified;
-
-            try
+            if (id != developer.Id)
             {
-                await _context.SaveChangesAsync();
+                throw new ArgumentException($"The Id '{developer.Id}' sent in the request body doesn't match with the Id '{id}' specified in the URL");
             }
-            catch (DbUpdateConcurrencyException)
+
+            var updated = await _developerService.UpdateDeveloperAsync(developer);
+            
+            if (updated == null)
             {
-                if (!DeveloperModelExists(id))
-                {
-                    throw new KeyNotFoundException($"Developer with ID {id} not found");
-                }
-                else
-                {
-                    throw;
-                }
+                throw new KeyNotFoundException($"Developer with ID {developer.Id} not found");
             }
 
             return NoContent();
@@ -77,34 +76,32 @@ namespace APIStarterX.Controllers.v1
         // POST: api/DeveloperModel
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPost]
-        public async Task<ActionResult<DeveloperModel>> PostDeveloperModel(DeveloperModel developerModel)
+        [Authorize(Policy = "Admin")]
+        public async Task<ActionResult<DeveloperModel>> PostDeveloperModel(DeveloperModel developer)
         {
-            developerModel.Password = _passwordHasher.Hash(developerModel.Password);
-            _context.DeveloperModel.Add(developerModel);
-            await _context.SaveChangesAsync();
+            var created = await _developerService.CreateDeveloperAsync(developer);
 
-            return CreatedAtAction("GetDeveloperModel", new { id = developerModel.Id }, developerModel);
+            if (created == null)
+            {
+                throw new ArgumentException($"Developer with ID {developer.Id} already exists");
+            }
+
+            return CreatedAtAction("GetDeveloperModel", new { id = created.Id }, created);
         }
 
         // DELETE: api/DeveloperModel/5
         [HttpDelete("{id}")]
+        [Authorize(Policy = "Admin")]
         public async Task<IActionResult> DeleteDeveloperModel(int id)
         {
-            var developerModel = await _context.DeveloperModel.FindAsync(id);
-            if (developerModel == null)
+            var deleted = await _developerService.RemoveDeveloperAsync(id);
+
+            if (!deleted)
             {
                 throw new KeyNotFoundException($"Developer with ID {id} not found");
             }
 
-            _context.DeveloperModel.Remove(developerModel);
-            await _context.SaveChangesAsync();
-
             return NoContent();
-        }
-
-        private bool DeveloperModelExists(int id)
-        {
-            return _context.DeveloperModel.Any(e => e.Id == id);
         }
     }
 }
