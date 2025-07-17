@@ -2,7 +2,6 @@
 using APIStarterX.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Serilog;
 
 namespace APIStarterX.Controllers.v1
 {
@@ -38,19 +37,12 @@ namespace APIStarterX.Controllers.v1
                 throw new KeyNotFoundException($"Developer with ID {id} not found");
             }
 
-            var exists = _developerService.DeveloperExists(id);
-            if (exists)
-            {
-                Log.Information($"Exist: {exists}");
-            }
-
             return developer;
         }
 
         // PUT: api/DeveloperModel/5
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPut("{id}")]
-        [Authorize(Policy = "Admin")]
         public async Task<IActionResult> PutDeveloperModel(int id, DeveloperModel developer)
         {
             if (developer.Id == 0)
@@ -76,7 +68,6 @@ namespace APIStarterX.Controllers.v1
         // POST: api/DeveloperModel
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPost]
-        [Authorize(Policy = "Admin")]
         public async Task<ActionResult<DeveloperModel>> PostDeveloperModel(DeveloperModel developer)
         {
             var created = await _developerService.CreateDeveloperAsync(developer);
@@ -91,7 +82,6 @@ namespace APIStarterX.Controllers.v1
 
         // DELETE: api/DeveloperModel/5
         [HttpDelete("{id}")]
-        [Authorize(Policy = "Admin")]
         public async Task<IActionResult> DeleteDeveloperModel(int id)
         {
             var deleted = await _developerService.RemoveDeveloperAsync(id);

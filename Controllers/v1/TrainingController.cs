@@ -45,7 +45,6 @@ namespace APIStarterX.Controllers.v1
         // PUT: api/Training/5
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPut("{id}")]
-        [Authorize(Policy = "Admin")]
         public async Task<IActionResult> PutTrainingModel(int id, TrainingModel training)
         {
             if (training.Id == 0)
@@ -76,7 +75,6 @@ namespace APIStarterX.Controllers.v1
         // POST: api/Training
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPost]
-        [Authorize(Policy = "Admin")]
         public async Task<ActionResult<TrainingModel>> PostTrainingModel(TrainingModel training)
         {
             if (!_developerService.DeveloperExists(training.DeveloperId))
@@ -96,7 +94,6 @@ namespace APIStarterX.Controllers.v1
 
         // DELETE: api/Training/5
         [HttpDelete("{id}")]
-        [Authorize(Policy = "Admin")]
         public async Task<IActionResult> DeleteTrainingModel(int id)
         {
             var deleted = await _trainingService.RemoveTrainingAsync(id);

@@ -42,6 +42,10 @@ namespace APIStarterX.Services
         {
             return await _context.TrainingModel.ToListAsync();
         }
+        public async Task<IEnumerable<TrainingModel>> GetTrainingsByUserAsync(int user_id)
+        {
+            return await _context.TrainingModel.Where(t => t.DeveloperId == user_id).ToListAsync();
+        }
 
         public async Task<TrainingModel?> GetTrainingAsync(int id)
         {

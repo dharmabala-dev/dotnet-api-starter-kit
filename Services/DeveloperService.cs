@@ -45,9 +45,14 @@ namespace APIStarterX.Services
             return await _context.DeveloperModel.ToListAsync();
         }
 
+        public async Task<IEnumerable<DeveloperModel>> GetDevelopersByRoleAsync(string role)
+        {
+            return await _context.DeveloperModel.Where(d => d.Role.Trim().ToUpper() == role.Trim().ToUpper()).ToListAsync();
+        }
+
         public async Task<DeveloperModel?> GetDeveloperAsync(int id)
         {
-            return await _context.DeveloperModel.FindAsync(id);
+            return await _context.DeveloperModel.AsNoTracking().FirstOrDefaultAsync(d => d.Id == id);
         }
 
         public async Task<bool> RemoveDeveloperAsync(int id)

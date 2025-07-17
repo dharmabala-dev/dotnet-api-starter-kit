@@ -93,6 +93,7 @@ options.UseInMemoryDatabase(builder.Configuration.GetConnectionString("Database"
 builder.Host.UseSerilog((context, configuration) =>
     configuration.ReadFrom.Configuration(context.Configuration));
 builder.Services.AddTransient<ExceptionHandlingMiddleware>();
+builder.Services.AddTransient<CustomAuthorizationMiddleware>();
 
 var app = builder.Build();
 app.UseStaticFiles(new StaticFileOptions
@@ -134,6 +135,8 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
+
+app.UseMiddleware<CustomAuthorizationMiddleware>();
 
 app.MapControllers();
 

@@ -21,9 +21,18 @@ namespace APIStarterX.Controllers.v2
 
         // GET: api/Training
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<TrainingModel>>> GetTrainingModel()
+        public async Task<ActionResult<IEnumerable<TrainingModel>>> GetTrainingModel([FromQuery(Name = "user_id")] string? userId)
         {
-            var trainings = await _trainingService.GetAllTrainingsAsync();
+            IEnumerable<TrainingModel> trainings;
+
+            if (int.TryParse(userId, out var user_id))
+            {
+                trainings = await _trainingService.GetTrainingsByUserAsync(user_id);
+            }
+            else
+            {
+                trainings = await _trainingService.GetAllTrainingsAsync();
+            }
 
             return Ok(trainings);
         }
@@ -45,7 +54,6 @@ namespace APIStarterX.Controllers.v2
         // PUT: api/Training/5
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPut("{id}")]
-        [Authorize(Policy = "Admin")]
         public async Task<IActionResult> PutTrainingModel(int id, TrainingModel training)
         {
             if (training.Id == 0)
@@ -76,7 +84,6 @@ namespace APIStarterX.Controllers.v2
         // POST: api/Training
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPost]
-        [Authorize(Policy = "Admin")]
         public async Task<ActionResult<TrainingModel>> PostTrainingModel(TrainingModel training)
         {
             if (!_developerService.DeveloperExists(training.DeveloperId))
@@ -96,7 +103,6 @@ namespace APIStarterX.Controllers.v2
 
         // DELETE: api/Training/5
         [HttpDelete("{id}")]
-        [Authorize(Policy = "Admin")]
         public async Task<IActionResult> DeleteTrainingModel(int id)
         {
             var deleted = await _trainingService.RemoveTrainingAsync(id);

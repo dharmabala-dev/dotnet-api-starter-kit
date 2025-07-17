@@ -41,7 +41,7 @@ namespace APIStarterX.Middlewares
         {
             var statusCode = exception switch
             {
-                UnauthorizedAccessException => HttpStatusCode.Unauthorized,
+                UnauthorizedAccessException => exception.Message == "Insufficient permissions" ? HttpStatusCode.Forbidden : HttpStatusCode.Unauthorized,
                 ArgumentException => HttpStatusCode.BadRequest,
                 KeyNotFoundException => HttpStatusCode.NotFound,
                 _ => HttpStatusCode.InternalServerError
@@ -49,7 +49,7 @@ namespace APIStarterX.Middlewares
 
             var title = exception switch
             {
-                UnauthorizedAccessException => "Unauthorized",
+                UnauthorizedAccessException => exception.Message == "Insufficient permissions" ? "Forbidden" : "Unauthorized",
                 ArgumentException => "Bad Request",
                 KeyNotFoundException => "Not Found",
                 _ => "Internal Server Error"

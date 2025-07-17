@@ -20,28 +20,31 @@ namespace APIStarterX.Controllers.v2
 
         // GET: api/DeveloperModel
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<DeveloperModel>>> GetDeveloperModel()
+        public async Task<ActionResult<IEnumerable<DeveloperModel>>> GetDeveloperModel([FromQuery(Name = "role")] string? role)
         {
-            var developers = await _developerService.GetAllDevelopersAsync();
+            IEnumerable<DeveloperModel> developers;
+
+            if (role != null)
+            {
+                developers = await _developerService.GetDevelopersByRoleAsync(role);
+            }
+            else
+            {
+                developers = await _developerService.GetAllDevelopersAsync();
+            }
 
             return Ok(developers);
         }
 
         // GET: api/DeveloperModel/5
-        [HttpGet("{id}")]
-        public async Task<ActionResult<DeveloperModel>> GetDeveloperModel(int id)
+        [HttpGet("{user_id}")]
+        public async Task<ActionResult<DeveloperModel>> GetDeveloperModel(int user_id)
         {
-            var developer = await _developerService.GetDeveloperAsync(id);
+            var developer = await _developerService.GetDeveloperAsync(user_id);
 
             if (developer == null)
             {
-                throw new KeyNotFoundException($"Developer with ID {id} not found");
-            }
-
-            var exists = _developerService.DeveloperExists(id);
-            if (exists)
-            {
-                Log.Information($"Exist: {exists}");
+                throw new KeyNotFoundException($"Developer with ID {user_id} not found");
             }
 
             return developer;
@@ -49,18 +52,17 @@ namespace APIStarterX.Controllers.v2
 
         // PUT: api/DeveloperModel/5
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-        [HttpPut("{id}")]
-        [Authorize(Policy = "Admin")]
-        public async Task<IActionResult> PutDeveloperModel(int id, DeveloperModel developer)
+        [HttpPut("{user_id}")]
+        public async Task<IActionResult> PutDeveloperModel(int user_id, DeveloperModel developer)
         {
             if (developer.Id == 0)
             {
-                developer.Id = id;
+                developer.Id = user_id;
             }
 
-            if (id != developer.Id)
+            if (user_id != developer.Id)
             {
-                throw new ArgumentException($"The Id '{developer.Id}' sent in the request body doesn't match with the Id '{id}' specified in the URL");
+                throw new ArgumentException($"The Id '{developer.Id}' sent in the request body doesn't match with the Id '{user_id}' specified in the URL");
             }
 
             var updated = await _developerService.UpdateDeveloperAsync(developer);
@@ -76,7 +78,6 @@ namespace APIStarterX.Controllers.v2
         // POST: api/DeveloperModel
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPost]
-        [Authorize(Policy = "Admin")]
         public async Task<ActionResult<DeveloperModel>> PostDeveloperModel(DeveloperModel developer)
         {
             var created = await _developerService.CreateDeveloperAsync(developer);
@@ -90,15 +91,14 @@ namespace APIStarterX.Controllers.v2
         }
 
         // DELETE: api/DeveloperModel/5
-        [HttpDelete("{id}")]
-        [Authorize(Policy = "Admin")]
-        public async Task<IActionResult> DeleteDeveloperModel(int id)
+        [HttpDelete("{user_id}")]
+        public async Task<IActionResult> DeleteDeveloperModel(int user_id)
         {
-            var deleted = await _developerService.RemoveDeveloperAsync(id);
+            var deleted = await _developerService.RemoveDeveloperAsync(user_id);
 
             if (!deleted)
             {
-                throw new KeyNotFoundException($"Developer with ID {id} not found");
+                throw new KeyNotFoundException($"Developer with ID {user_id} not found");
             }
 
             return NoContent();
