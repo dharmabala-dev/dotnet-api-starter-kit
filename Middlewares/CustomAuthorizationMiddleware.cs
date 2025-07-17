@@ -38,9 +38,9 @@ namespace APIStarterX.Middlewares
             if (user != null)
             {
                 var routeUserId = int.TryParse($"{context.Request.RouteValues["user_id"]}", out var routeId) ? routeId : 0;
-                var queryUserId = int.TryParse($"{context.Request.Query["user_id"]}", out var queryId) ? queryId : 0;
+                var queryUserId = int.TryParse($"{context.Request.Query["user_id"]}", out var queryId) && !context.Request.Path.ToString().EndsWith("/audit/logs") ? queryId : 0;
 
-                if (!(context.User.Claims.FirstOrDefault(claim => claim.Type == "Role")?.Value == "Admin") && !(user.Id == routeUserId || user.Id == queryUserId) && !isAuthRequest && context.Request.Path.ToString().StartsWith("/api/v2/"))
+                if (!(user.Role == "Admin") && !(user.Id == routeUserId || user.Id == queryUserId) && !isAuthRequest && context.Request.Path.ToString().StartsWith("/api/v2/"))
                 {
                     throw new UnauthorizedAccessException("Insufficient permissions");
                 }

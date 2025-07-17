@@ -7,7 +7,7 @@ namespace APIStarterX.Controllers.v2
 {
     [Route("api/v{version:apiVersion}/audit")]
     [ApiController]
-    [Authorize(Policy = "Admin")]
+    [Authorize]
     public class AuditController : ControllerBase
     {
         private readonly IAuditService _auditService;

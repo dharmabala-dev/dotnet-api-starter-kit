@@ -65,6 +65,13 @@ namespace APIStarterX.Controllers.v2
                 throw new ArgumentException($"The Id '{developer.Id}' sent in the request body doesn't match with the Id '{user_id}' specified in the URL");
             }
 
+            var existing = await _developerService.GetDeveloperAsync(user_id);
+
+            if(existing != null && existing.Role.Trim().ToUpper() != "ADMIN" && existing.Role != developer.Role)
+            {
+                throw new UnauthorizedAccessException("Insufficient permissions");
+            }
+
             var updated = await _developerService.UpdateDeveloperAsync(developer);
 
             if (updated == null)
