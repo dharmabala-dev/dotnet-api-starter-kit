@@ -8,7 +8,6 @@ namespace APIStarterX.Controllers.v2
 {
     [Route("api/v{version:apiVersion}/[controller]")]
     [ApiController]
-    [Authorize]
     public class DeveloperController : ControllerBase
     {
         private readonly IDeveloperService _developerService;

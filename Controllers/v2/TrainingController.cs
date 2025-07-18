@@ -7,7 +7,6 @@ namespace APIStarterX.Controllers.v2
 {
     [Route("api/v{version:apiVersion}/[controller]")]
     [ApiController]
-    [Authorize]
     public class TrainingController : ControllerBase
     {
         private readonly ITrainingService _trainingService;

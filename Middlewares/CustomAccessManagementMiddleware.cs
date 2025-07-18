@@ -4,10 +4,10 @@ using System.Text.RegularExpressions;
 
 namespace APIStarterX.Middlewares
 {
-    public class CustomAuthorizationMiddleware : IMiddleware
+    public class CustomAccessManagementMiddleware : IMiddleware
     {
         private readonly IDeveloperService _developerService;
-        public CustomAuthorizationMiddleware(IDeveloperService developerService)
+        public CustomAccessManagementMiddleware(IDeveloperService developerService)
         {
             _developerService = developerService;
         }
@@ -15,7 +15,7 @@ namespace APIStarterX.Middlewares
         {
             try
             {
-                await checkUserPermissions(context);
+                await verifyUserAccess(context);
                 await next(context);
             }
             catch (Exception ex)
@@ -23,7 +23,7 @@ namespace APIStarterX.Middlewares
                 throw ex;
             }
         }
-        private async Task checkUserPermissions(HttpContext context)
+        private async Task verifyUserAccess(HttpContext context)
         {
             string authEndpoint = @"^/api/v\d+/auth/token$";
             Regex authRegex = new Regex(authEndpoint, RegexOptions.IgnoreCase);
@@ -35,19 +35,22 @@ namespace APIStarterX.Middlewares
             {
                 user = await _developerService.GetDeveloperAsync(user_id);
             }
-            if (user != null)
+            if (context.Request.Path.ToString().StartsWith("/api/v2/") && !isAuthRequest)
             {
-                var routeUserId = int.TryParse($"{context.Request.RouteValues["user_id"]}", out var routeId) ? routeId : 0;
-                var queryUserId = int.TryParse($"{context.Request.Query["user_id"]}", out var queryId) && !context.Request.Path.ToString().EndsWith("/audit/logs") ? queryId : 0;
-
-                if (!(user.Role == "Admin") && !(user.Id == routeUserId || user.Id == queryUserId) && !isAuthRequest && context.Request.Path.ToString().StartsWith("/api/v2/"))
+                if (user != null)
                 {
-                    throw new UnauthorizedAccessException("Insufficient permissions");
+                    var routeUserId = int.TryParse($"{context.Request.RouteValues["user_id"]}", out var routeId) ? routeId : 0;
+                    var queryUserId = int.TryParse($"{context.Request.Query["user_id"]}", out var queryId) && !context.Request.Path.ToString().EndsWith("/audit/logs") ? queryId : 0;
+
+                    if (user.Role.Trim().ToUpper() != "ADMIN" && user.Id != routeUserId && user.Id != queryUserId)
+                    {
+                        throw new UnauthorizedAccessException("Insufficient permissions");
+                    }
                 }
-            }
-            else if (!isAuthRequest)
-            {
-                throw new UnauthorizedAccessException("Invalid access token");
+                else
+                {
+                    throw new UnauthorizedAccessException("Invalid access token");
+                }
             }
         }
     }
