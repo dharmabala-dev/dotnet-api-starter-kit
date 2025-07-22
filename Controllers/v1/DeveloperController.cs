@@ -43,7 +43,7 @@ namespace APIStarterX.Controllers.v1
         // PUT: api/DeveloperModel/5
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPut("{id}")]
-        public async Task<IActionResult> PutDeveloperModel(int id, DeveloperModel developer)
+        public async Task<ActionResult<DeveloperModel>> PutDeveloperModel(int id, DeveloperModel developer)
         {
             if (developer.Id == 0)
             {
@@ -62,7 +62,7 @@ namespace APIStarterX.Controllers.v1
                 throw new KeyNotFoundException($"Developer with ID {developer.Id} not found");
             }
 
-            return NoContent();
+            return updated;
         }
 
         // POST: api/DeveloperModel
@@ -91,7 +91,7 @@ namespace APIStarterX.Controllers.v1
                 throw new KeyNotFoundException($"Developer with ID {id} not found");
             }
 
-            return NoContent();
+            return Ok("Developer deleted");
         }
     }
 }

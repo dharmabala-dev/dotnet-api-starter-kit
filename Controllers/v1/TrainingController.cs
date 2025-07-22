@@ -45,7 +45,7 @@ namespace APIStarterX.Controllers.v1
         // PUT: api/Training/5
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPut("{id}")]
-        public async Task<IActionResult> PutTrainingModel(int id, TrainingModel training)
+        public async Task<ActionResult<TrainingModel>> PutTrainingModel(int id, TrainingModel training)
         {
             if (training.Id == 0)
             {
@@ -69,7 +69,7 @@ namespace APIStarterX.Controllers.v1
                 throw new KeyNotFoundException($"Training module with ID {training.Id} not found");
             }
 
-            return NoContent();
+            return updated;
         }
 
         // POST: api/Training
@@ -103,7 +103,7 @@ namespace APIStarterX.Controllers.v1
                 throw new KeyNotFoundException($"Training module with ID {id} not found");
             }
 
-            return NoContent();
+            return Ok("Training deleted");
         }
     }
 }

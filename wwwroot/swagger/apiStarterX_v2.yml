@@ -29,9 +29,15 @@ paths:
   /developer:
     get:
       tags: [Developer]
-      summary: Get all developers
+      summary: Get all developers (optionally filter by role)
       security:
         - bearerAuth: []
+      parameters:
+        - name: role
+          in: query
+          required: false
+          schema:
+            type: string
       responses:
         '200':
           description: List of developers
@@ -43,6 +49,9 @@ paths:
                   $ref: '#/components/schemas/DeveloperModel'
         '401':
           description: Unauthorized
+        '403':
+          description: Insufficient permissions
+
     post:
       tags: [Developer]
       summary: Create a new developer
@@ -59,15 +68,17 @@ paths:
           description: Developer created
         '401':
           description: Unauthorized
+        '403':
+          description: Insufficient permissions
 
-  /developer/{id}:
+  /developer/{user_id}:
     get:
       tags: [Developer]
       summary: Get a developer by ID
       security:
         - bearerAuth: []
       parameters:
-        - name: id
+        - name: user_id
           in: path
           required: true
           schema:
@@ -79,10 +90,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DeveloperModel'
-        '404':
-          description: Developer not found
         '401':
           description: Unauthorized
+        '403':
+          description: Insufficient permissions       
+        '404':
+          description: Developer not found
 
     put:
       tags: [Developer]
@@ -90,7 +103,7 @@ paths:
       security:
         - bearerAuth: []
       parameters:
-        - name: id
+        - name: user_id
           in: path
           required: true
           schema:
@@ -102,14 +115,20 @@ paths:
             schema:
               $ref: '#/components/schemas/DeveloperModel'
       responses:
-        '204':
+        '200':
           description: Developer updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeveloperModel'
         '400':
           description: ID mismatch or invalid data
-        '404':
-          description: Developer not found
         '401':
           description: Unauthorized
+        '403':
+          description: Insufficient permissions
+        '404':
+          description: Developer not found
 
     delete:
       tags: [Developer]
@@ -117,25 +136,33 @@ paths:
       security:
         - bearerAuth: []
       parameters:
-        - name: id
+        - name: user_id
           in: path
           required: true
           schema:
             type: integer
       responses:
-        '204':
+        '200':
           description: Developer deleted
-        '404':
-          description: Developer not found
         '401':
           description: Unauthorized
+        '403':
+          description: Insufficient permissions
+        '404':
+          description: Developer not found
 
   /training:
     get:
       tags: [Training]
-      summary: Get all trainings
+      summary: Get all trainings (optionally filter by user_id)
       security:
         - bearerAuth: []
+      parameters:
+        - name: user_id
+          in: query
+          required: false
+          schema:
+            type: string
       responses:
         '200':
           description: List of trainings
@@ -145,10 +172,11 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/TrainingModel'
-        '403':
-          description: Forbidden (Admin only)
         '401':
           description: Unauthorized
+        '403':
+          description: Insufficient permissions
+
     post:
       tags: [Training]
       summary: Create a training module
@@ -163,10 +191,10 @@ paths:
       responses:
         '201':
           description: Training created
-        '403':
-          description: Forbidden (Admin only)
         '401':
           description: Unauthorized
+        '403':
+          description: Insufficient permissions
 
   /training/{id}:
     get:
@@ -187,12 +215,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TrainingModel'
-        '404':
-          description: Training not found
-        '403':
-          description: Forbidden
         '401':
           description: Unauthorized
+        '403':
+          description: Insufficient permissions
+        '404':
+          description: Training not found
 
     put:
       tags: [Training]
@@ -212,16 +240,20 @@ paths:
             schema:
               $ref: '#/components/schemas/TrainingModel'
       responses:
-        '204':
+        '200':
           description: Training updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingModel'
         '400':
           description: ID mismatch or invalid data
-        '404':
-          description: Training not found
-        '403':
-          description: Forbidden
         '401':
           description: Unauthorized
+        '403':
+          description: Insufficient permissions
+        '404':
+          description: Training not found
 
     delete:
       tags: [Training]
@@ -235,14 +267,14 @@ paths:
           schema:
             type: integer
       responses:
-        '204':
-          description: Training deleted
-        '404':
-          description: Training not found
-        '403':
-          description: Forbidden
+        '200':
+          description: Deleted successfully
         '401':
           description: Unauthorized
+        '403':
+          description: Insufficient permissions
+        '404':
+          description: Training not found
 
   /audit/logs:
     get:
@@ -261,6 +293,8 @@ paths:
                   $ref: '#/components/schemas/AuditLogModel'
         '401':
           description: Unauthorized
+        '403':
+          description: Insufficient permissions
 
 components:
   securitySchemes:
@@ -309,7 +343,7 @@ components:
 
     TrainingModel:
       type: object
-      required: [moduleName, assignedDate]
+      required: [moduleName, assignedDate, developerId]
       properties:
         id:
           type: integer
