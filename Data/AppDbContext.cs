@@ -5,8 +5,8 @@ namespace APIStarterX.Data
 {
     public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
     {
-        public DbSet<APIStarterX.Models.DeveloperModel> DeveloperModel { get; set; } = default!;
-        public DbSet<APIStarterX.Models.TrainingModel> TrainingModel { get; set; } = default!;
+        public DbSet<APIStarterX.Models.Course> DeveloperModel { get; set; } = default!;
+        public DbSet<APIStarterX.Models.Enrollment> TrainingModel { get; set; } = default!;
         public DbSet<APIStarterX.Models.AuditLogModel> AuditLogs { get; set; } = default!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

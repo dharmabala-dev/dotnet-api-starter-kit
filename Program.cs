@@ -106,7 +106,7 @@ using ( var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
 
-    db.DeveloperModel.Add(new DeveloperModel
+    db.DeveloperModel.Add(new Course
     {
         Id = 1,
         FullName = "Admin",

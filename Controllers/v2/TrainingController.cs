@@ -20,9 +20,9 @@ namespace APIStarterX.Controllers.v2
 
         // GET: api/Training
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<TrainingModel>>> GetTrainingModel([FromQuery(Name = "user_id")] string? userId)
+        public async Task<ActionResult<IEnumerable<Enrollment>>> GetTrainingModel([FromQuery(Name = "user_id")] string? userId)
         {
-            IEnumerable<TrainingModel> trainings;
+            IEnumerable<Enrollment> trainings;
 
             if (int.TryParse(userId, out var user_id))
             {
@@ -38,7 +38,7 @@ namespace APIStarterX.Controllers.v2
 
         // GET: api/Training/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<TrainingModel>> GetTrainingModel(int id)
+        public async Task<ActionResult<Enrollment>> GetTrainingModel(int id)
         {
             var training = await _trainingService.GetTrainingAsync(id);
 
@@ -53,7 +53,7 @@ namespace APIStarterX.Controllers.v2
         // PUT: api/Training/5
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPut("{id}")]
-        public async Task<ActionResult<TrainingModel>> PutTrainingModel(int id, TrainingModel training)
+        public async Task<ActionResult<Enrollment>> PutTrainingModel(int id, Enrollment training)
         {
             if (training.Id == 0)
             {
@@ -83,7 +83,7 @@ namespace APIStarterX.Controllers.v2
         // POST: api/Training
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPost]
-        public async Task<ActionResult<TrainingModel>> PostTrainingModel(TrainingModel training)
+        public async Task<ActionResult<Enrollment>> PostTrainingModel(Enrollment training)
         {
             if (!_developerService.DeveloperExists(training.DeveloperId))
             {

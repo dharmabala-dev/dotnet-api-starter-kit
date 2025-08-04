@@ -12,7 +12,7 @@ namespace APIStarterX.Services
             _context = context;
         }
 
-        public async Task<TrainingModel?> CreateTrainingAsync(TrainingModel training)
+        public async Task<Enrollment?> CreateTrainingAsync(Enrollment training)
         {
             if (training.Id == 0)
             {
@@ -38,16 +38,16 @@ namespace APIStarterX.Services
             return training;
         }
 
-        public async Task<IEnumerable<TrainingModel>> GetAllTrainingsAsync()
+        public async Task<IEnumerable<Enrollment>> GetAllTrainingsAsync()
         {
             return await _context.TrainingModel.ToListAsync();
         }
-        public async Task<IEnumerable<TrainingModel>> GetTrainingsByUserAsync(int user_id)
+        public async Task<IEnumerable<Enrollment>> GetTrainingsByUserAsync(int user_id)
         {
             return await _context.TrainingModel.Where(t => t.DeveloperId == user_id).ToListAsync();
         }
 
-        public async Task<TrainingModel?> GetTrainingAsync(int id)
+        public async Task<Enrollment?> GetTrainingAsync(int id)
         {
             return await _context.TrainingModel.FindAsync(id);
         }
@@ -64,7 +64,7 @@ namespace APIStarterX.Services
             return true;
         }
 
-        public async Task<TrainingModel?> UpdateTrainingAsync(TrainingModel training)
+        public async Task<Enrollment?> UpdateTrainingAsync(Enrollment training)
         {
             if (!TrainingExists(training.Id))
             {

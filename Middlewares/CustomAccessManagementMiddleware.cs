@@ -30,7 +30,7 @@ namespace APIStarterX.Middlewares
             bool isAuthRequest = authRegex.IsMatch(context.Request.Path.ToString()) && context.Request.Method == "POST";
 
             var userClaimId = context.User.Claims.FirstOrDefault(claim => claim.Type == "User_id")?.Value;
-            DeveloperModel? user = null;
+            Course? user = null;
             if (int.TryParse(userClaimId, out var user_id))
             {
                 user = await _developerService.GetDeveloperAsync(user_id);

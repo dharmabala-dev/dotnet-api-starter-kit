@@ -4,11 +4,11 @@ namespace APIStarterX.Services
 {
     public interface IDeveloperService
     {
-        Task<IEnumerable<DeveloperModel>> GetAllDevelopersAsync();
-        Task<IEnumerable<DeveloperModel>> GetDevelopersByRoleAsync(string role);
-        Task<DeveloperModel?> GetDeveloperAsync(int id);
-        Task<DeveloperModel?> UpdateDeveloperAsync(DeveloperModel developer);
-        Task<DeveloperModel?> CreateDeveloperAsync(DeveloperModel developer);
+        Task<IEnumerable<Course>> GetAllDevelopersAsync();
+        Task<IEnumerable<Course>> GetDevelopersByRoleAsync(string role);
+        Task<Course?> GetDeveloperAsync(int id);
+        Task<Course?> UpdateDeveloperAsync(Course developer);
+        Task<Course?> CreateDeveloperAsync(Course developer);
         Task<bool> RemoveDeveloperAsync(int id);
         bool DeveloperExists(int id);
     }

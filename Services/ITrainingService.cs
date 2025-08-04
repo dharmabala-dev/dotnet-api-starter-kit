@@ -4,11 +4,11 @@ namespace APIStarterX.Services
 {
     public interface ITrainingService
     {
-        Task<IEnumerable<TrainingModel>> GetAllTrainingsAsync();
-        Task<IEnumerable<TrainingModel>> GetTrainingsByUserAsync(int user_id);
-        Task<TrainingModel?> GetTrainingAsync(int id);
-        Task<TrainingModel?> UpdateTrainingAsync(TrainingModel training);
-        Task<TrainingModel?> CreateTrainingAsync(TrainingModel training);
+        Task<IEnumerable<Enrollment>> GetAllTrainingsAsync();
+        Task<IEnumerable<Enrollment>> GetTrainingsByUserAsync(int user_id);
+        Task<Enrollment?> GetTrainingAsync(int id);
+        Task<Enrollment?> UpdateTrainingAsync(Enrollment training);
+        Task<Enrollment?> CreateTrainingAsync(Enrollment training);
         Task<bool> RemoveTrainingAsync(int id);
     }
 }

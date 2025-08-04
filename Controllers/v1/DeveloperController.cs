@@ -19,7 +19,7 @@ namespace APIStarterX.Controllers.v1
 
         // GET: api/DeveloperModel
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<DeveloperModel>>> GetDeveloperModel()
+        public async Task<ActionResult<IEnumerable<Course>>> GetDeveloperModel()
         {
             var developers = await _developerService.GetAllDevelopersAsync();
 
@@ -28,7 +28,7 @@ namespace APIStarterX.Controllers.v1
 
         // GET: api/DeveloperModel/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<DeveloperModel>> GetDeveloperModel(int id)
+        public async Task<ActionResult<Course>> GetDeveloperModel(int id)
         {
             var developer = await _developerService.GetDeveloperAsync(id);
 
@@ -43,7 +43,7 @@ namespace APIStarterX.Controllers.v1
         // PUT: api/DeveloperModel/5
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPut("{id}")]
-        public async Task<ActionResult<DeveloperModel>> PutDeveloperModel(int id, DeveloperModel developer)
+        public async Task<ActionResult<Course>> PutDeveloperModel(int id, Course developer)
         {
             if (developer.Id == 0)
             {
@@ -68,7 +68,7 @@ namespace APIStarterX.Controllers.v1
         // POST: api/DeveloperModel
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPost]
-        public async Task<ActionResult<DeveloperModel>> PostDeveloperModel(DeveloperModel developer)
+        public async Task<ActionResult<Course>> PostDeveloperModel(Course developer)
         {
             var created = await _developerService.CreateDeveloperAsync(developer);
 

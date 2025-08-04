@@ -13,7 +13,7 @@ namespace APIStarterX.Services
             _context = context;
             _passwordHasher = passwordHasher;
         }
-        public async Task<DeveloperModel?> CreateDeveloperAsync(DeveloperModel developer)
+        public async Task<Course?> CreateDeveloperAsync(Course developer)
         {
             developer.Password = _passwordHasher.Hash(developer.Password);
             if (developer.Id == 0)
@@ -40,17 +40,17 @@ namespace APIStarterX.Services
             return developer;
         }
 
-        public async Task<IEnumerable<DeveloperModel>> GetAllDevelopersAsync()
+        public async Task<IEnumerable<Course>> GetAllDevelopersAsync()
         {
             return await _context.DeveloperModel.ToListAsync();
         }
 
-        public async Task<IEnumerable<DeveloperModel>> GetDevelopersByRoleAsync(string role)
+        public async Task<IEnumerable<Course>> GetDevelopersByRoleAsync(string role)
         {
             return await _context.DeveloperModel.Where(d => d.Role.Trim().ToUpper() == role.Trim().ToUpper()).ToListAsync();
         }
 
-        public async Task<DeveloperModel?> GetDeveloperAsync(int id)
+        public async Task<Course?> GetDeveloperAsync(int id)
         {
             return await _context.DeveloperModel.AsNoTracking().FirstOrDefaultAsync(d => d.Id == id);
         }
@@ -67,7 +67,7 @@ namespace APIStarterX.Services
             return true;
         }
 
-        public async Task<DeveloperModel?> UpdateDeveloperAsync(DeveloperModel developer)
+        public async Task<Course?> UpdateDeveloperAsync(Course developer)
         {
             developer.Password = _passwordHasher.Hash(developer.Password);
             if (!DeveloperExists(developer.Id))
