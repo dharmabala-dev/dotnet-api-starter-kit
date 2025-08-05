@@ -1,0 +1,154 @@
+openapi: 3.0.3
+info:
+  title: Course Enrollment Portal API
+  version: v2
+  description: API for managing courses and student enrollments in version 2.
+
+servers:
+  - url: https://localhost:5001/api/v2
+
+paths:
+  /courses:
+    get:
+      summary: Get all available courses
+      operationId: getCourses
+      tags:
+        - Courses
+      responses:
+        '200':
+          description: A list of courses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Course'
+
+    post:
+      summary: Add a new course
+      operationId: addCourse
+      tags:
+        - Courses
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourseInput'
+      responses:
+        '201':
+          description: Course created successfully
+
+  /courses/{courseId}:
+    get:
+      summary: Get course by ID
+      operationId: getCourseById
+      tags:
+        - Courses
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Course details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+        '404':
+          description: Course not found
+
+  /enrollments:
+    post:
+      summary: Enroll a student into a course
+      operationId: enrollStudent
+      tags:
+        - Enrollments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnrollmentInput'
+      responses:
+        '201':
+          description: Enrollment successful
+
+  /enrollments/{studentId}:
+    get:
+      summary: Get all enrollments for a student
+      operationId: getStudentEnrollments
+      tags:
+        - Enrollments
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of enrollments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Enrollment'
+
+components:
+  schemas:
+    Course:
+      type: object
+      properties:
+        courseId:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        durationInWeeks:
+          type: integer
+        isActive:
+          type: boolean
+
+    CourseInput:
+      type: object
+      required:
+        - title
+        - description
+        - durationInWeeks
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        durationInWeeks:
+          type: integer
+
+    EnrollmentInput:
+      type: object
+      required:
+        - studentId
+        - courseId
+      properties:
+        studentId:
+          type: string
+        courseId:
+          type: integer
+
+    Enrollment:
+      type: object
+      properties:
+        enrollmentId:
+          type: integer
+        studentId:
+          type: string
+        courseId:
+          type: integer
+        enrolledOn:
+          type: string
+          format: date-time
