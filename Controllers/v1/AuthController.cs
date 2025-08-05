@@ -10,9 +10,9 @@ namespace APIStarterX.Controllers.v1
     [Route("api/v{version:apiVersion}/auth")]
     public class AuthController : Controller
     {
-        private readonly AuthService _authService;
+        private readonly IAuthService _authService;
 
-        public AuthController(AuthService authService) =>
+        public AuthController(IAuthService authService) =>
             _authService = authService;
 
         [AllowAnonymous]
@@ -21,7 +21,13 @@ namespace APIStarterX.Controllers.v1
         {
             Log.Information("Authenticating user");
             var result = await _authService.Authenticate(request);
-            return result;
+
+            if (result == null)
+            {
+                return Unauthorized();
+            }
+
+            return Ok(result);
         }
     }
 }
