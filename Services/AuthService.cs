@@ -8,7 +8,7 @@ using System.Text;
 
 namespace APIStarterX.Services
 {
-    public class AuthService
+    public class AuthService : IAuthService
     {
         private readonly IConfiguration _configuration;
         private readonly AppDbContext _context;
