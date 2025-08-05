@@ -4,12 +4,17 @@ This project is a production-ready, API-first .NET Core boilerplate designed to 
 
 ---
 
+##  Project Objective
+
+To create a standardized API boilerplate that enables modern, secure, observable, and maintainable service-based solutions from day one.
+
+---
+
 ##  Requirements and Coverage
 
 | Feature                         | Description |
 |---------------------------------|-------------|
-| API Contract                    | OpenAPI 3.0 spec defined with path parameters, query strings, and proper response codes 
-|                                    for all endpoints. |
+| API Contract                    | OpenAPI 3.0 spec defined with path parameters, query strings, and proper response codes for all endpoints. 
 | Authentication                  | Secure JWT bearer token authentication. Role-based access implemented. |
 | Versioning                      | Supported via URL and request headers (v1 and v2 available). |
 | Logging                         | Console + file-based structured logging using Serilog. Correlation ID passed across requests. |
@@ -20,6 +25,12 @@ This project is a production-ready, API-first .NET Core boilerplate designed to 
 | Deployment                      | Dockerfile and docker-compose with basic nginx proxy support. |
 
 ---
+
+## OpenAPI Spec
+
+- Defined in `swagger.yaml`
+- Manually authored and validated using Swagger Editor
+- Grouped by version in Swagger UI
 
 ## Folder Structure
 
@@ -79,11 +90,38 @@ APIStarterX/
 
 ---
 
+## Authentication and Authorization
+
+### JWT-Based Authentication
+
+Authentication is implemented using **JWT (JSON Web Tokens)** for secure access.
+
+- Login via `/api/v1/auth/token` with valid credentials.
+- Returns a token with claims (`sub`, `role`).
+- Token passed in header: `Authorization: Bearer <token>`.
+----
+
+
+### Role-Based Authorization
+
+- Roles include: `Admin`, `Developer`
+- Controllers/actions are protected using `[Authorize(Roles = "...")]`
+- Example: Audit logs only accessible to Admins.
+
+
+----
 ## Middleware Implemented
 
 - `ErrorHandlingMiddleware` - Captures unhandled exceptions and returns standardized JSON error responses.
 - `RequestLoggingMiddleware` - Logs request data with correlation ID.
 - Uses `app.UseMiddleware<>()` in `Program.cs` for pipeline inclusion.
+
+
+### CorrelationIdMiddleware
+
+- Adds `X-Correlation-ID` to each request.
+- Logs are tagged with correlation ID for traceability.
+
 
 ### Error Handling Structure
 
@@ -98,6 +136,14 @@ APIStarterX/
 - Automatically includes correlation ID in response.
 - Custom status codes: `400`, `401`, `403`, `404`, `500`.
 
+| Code | Description |
+|------|-------------|
+| 400  | Bad request (e.g., validation errors) |
+| 401  | Unauthorized (JWT missing or invalid) |
+| 403  | Forbidden (insufficient role/rights) |
+| 404  | Not Found (invalid ID or missing resource) |
+| 500  | Internal Server Error |
+
 ---
 
 ##  Logging Setup
@@ -105,6 +151,17 @@ APIStarterX/
 - Logging via **Serilog** to console and file.
 - Correlation ID is generated per request using `X-Correlation-ID` header or created if missing.
 - Output Format: `[Timestamp] [Level] [CorrelationId] Message`
+
+- Configured in `Program.cs` using `UseSerilog()`.
+- Outputs to both:
+  - Console
+  - File: `/logs/log-.txt` (rolling logs by date)
+- Logs include:
+  - Correlation ID
+  - Timestamp
+  - Log level
+  - Message
+  - Stack trace (for errors)
 
 Example log output:
 ```
@@ -151,8 +208,15 @@ docker-compose up --build
 
 ### 2. Access
 
-- API: `http://localhost:8080`
+- API: `http://localhost:8088`
 - Swagger: `http://localhost:8080/swagger`
+
+### docker-compose.yml
+
+- Includes:
+  - API container
+  - Reverse proxy using Nginx
+  - Environment-specific config
 
 ---
 
