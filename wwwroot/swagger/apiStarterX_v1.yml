@@ -1,77 +1,47 @@
 openapi: 3.0.4
 info:
-  title: Developer Portal API
-  description: API spec for developer onboarding and authentication
+  title: Event Management API
+  description: API for managing events (CRUD operations)
   version: 1.0.0
 servers:
   - url: /api/v1
 paths:
-  /auth/token:
-    post:
-      tags: [Auth]
-      summary: Generate JWT token
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/LoginRequestModel'
-      responses:
-        '200':
-          description: JWT token generated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/LoginResponseModel'
-        '401':
-          description: Invalid credentials
-
-  /developer:
+  /events:
     get:
-      tags: [Developer]
-      summary: Get all developers
-      security:
-        - bearerAuth: []
+      tags: [Events]
+      summary: Get all events
       responses:
         '200':
-          description: List of developers
+          description: List of events
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/DeveloperModel'
-        '401':
-          description: Unauthorized
+                  $ref: '#/components/schemas/Event'
     post:
-      tags: [Developer]
-      summary: Create a new developer
-      security:
-        - bearerAuth: []
+      tags: [Events]
+      summary: Create a new event
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/DeveloperModel'
+              $ref: '#/components/schemas/Event'
       responses:
         '201':
-          description: Developer created
+          description: Event created
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DeveloperModel'
+                $ref: '#/components/schemas/Event'
         '400':
-          description: Invalid data or developer already exists
-        '401':
-          description: Unauthorized
+          description: Invalid data
 
-  /developer/{id}:
+  /events/{id}:
     get:
-      tags: [Developer]
-      summary: Get a developer by ID
-      security:
-        - bearerAuth: []
+      tags: [Events]
+      summary: Get an event by ID
       parameters:
         - name: id
           in: path
@@ -80,21 +50,17 @@ paths:
             type: integer
       responses:
         '200':
-          description: Developer found
+          description: Event found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DeveloperModel'
+                $ref: '#/components/schemas/Event'
         '404':
-          description: Developer not found
-        '401':
-          description: Unauthorized
+          description: Event not found
 
     put:
-      tags: [Developer]
-      summary: Update a developer by ID
-      security:
-        - bearerAuth: []
+      tags: [Events]
+      summary: Update an event by ID
       parameters:
         - name: id
           in: path
@@ -106,26 +72,22 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/DeveloperModel'
+              $ref: '#/components/schemas/Event'
       responses:
         '200':
-          description: Developer updated
+          description: Event updated
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DeveloperModel'
+                $ref: '#/components/schemas/Event'
         '400':
           description: ID mismatch or invalid data
         '404':
-          description: Developer not found
-        '401':
-          description: Unauthorized
+          description: Event not found
 
     delete:
-      tags: [Developer]
-      summary: Delete a developer by ID
-      security:
-        - bearerAuth: []
+      tags: [Events]
+      summary: Delete an event by ID
       parameters:
         - name: id
           in: path
@@ -134,240 +96,33 @@ paths:
             type: integer
       responses:
         '200':
-          description: Developer deleted
+          description: Event deleted
         '404':
-          description: Developer not found
-        '401':
-          description: Unauthorized
-
-  /training:
-    get:
-      tags: [Training]
-      summary: Get all trainings
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: List of trainings
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/TrainingModel'
-        '401':
-          description: Unauthorized
-    post:
-      tags: [Training]
-      summary: Create a training module
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/TrainingModel'
-      responses:
-        '201':
-          description: Training created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TrainingModel'
-        '400':
-          description: Developer not found or duplicate training
-        '401':
-          description: Unauthorized
-
-  /training/{id}:
-    get:
-      tags: [Training]
-      summary: Get a training by ID
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        '200':
-          description: Training found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TrainingModel'
-        '404':
-          description: Training not found
-        '401':
-          description: Unauthorized
-
-    put:
-      tags: [Training]
-      summary: Update a training
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/TrainingModel'
-      responses:
-        '200':
-          description: Training updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TrainingModel'
-        '400':
-          description: ID mismatch or developer not found
-        '404':
-          description: Training not found
-        '401':
-          description: Unauthorized
-
-    delete:
-      tags: [Training]
-      summary: Delete a training
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        '200':
-          description: Training deleted
-        '404':
-          description: Training not found
-        '401':
-          description: Unauthorized
-
-  /audit/logs:
-    get:
-      tags: [Audit]
-      summary: Get all audit logs
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: List of audit logs
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/AuditLogModel'
-        '403':
-          description: Forbidden
-        '401':
-          description: Unauthorized
+          description: Event not found
 
 components:
-  securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
   schemas:
-    LoginRequestModel:
+    Event:
       type: object
-      required: [userName, password]
-      properties:
-        userName:
-          type: string
-        password:
-          type: string
-
-    LoginResponseModel:
-      type: object
-      properties:
-        userName:
-          type: string
-        accessToken:
-          type: string
-        expiresIn:
-          type: integer
-
-    DeveloperModel:
-      type: object
-      required: [fullName, email, password]
+      required:
+        - title
+        - description
+        - date
+        - location
       properties:
         id:
           type: integer
-        fullName:
+          example: 1
+        title:
           type: string
-        email:
+          example: Annual Conference
+        description:
           type: string
-          format: email
-        password:
-          type: string
-        role:
-          type: string
-        dateOfJoining:
+          example: A full-day conference covering industry trends.
+        date:
           type: string
           format: date
-          nullable: true
-
-    TrainingModel:
-      type: object
-      required: [moduleName, assignedDate, developerId]
-      properties:
-        id:
-          type: integer
-        moduleName:
+          example: 2025-09-15
+        location:
           type: string
-        isCompleted:
-          type: boolean
-        assignedDate:
-          type: string
-          format: date
-        developerId:
-          type: integer
-
-    AuditLogModel:
-      type: object
-      properties:
-        id:
-          type: integer
-        userId:
-          type: integer
-          nullable: true
-        requestInfo:
-          $ref: '#/components/schemas/RequestInfo'
-        responseInfo:
-          $ref: '#/components/schemas/ResponseInfo'
-        createdAt:
-          type: string
-          format: date-time
-          nullable: true
-
-    RequestInfo:
-      type: object
-      properties:
-        method:
-          type: string
-        path:
-          type: string
-        query:
-          type: string
-
-    ResponseInfo:
-      type: object
-      properties:
-        statusCode:
-          type: integer
-        message:
-          type: string
-          nullable: true
+          example: New York City

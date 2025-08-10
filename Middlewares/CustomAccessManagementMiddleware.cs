@@ -1,56 +1,44 @@
-﻿using APIStarterX.Models;
-using APIStarterX.Services;
+﻿using Microsoft.AspNetCore.Http;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 
-namespace APIStarterX.Middlewares
+namespace ApiStarterX.Middlewares
 {
     public class CustomAccessManagementMiddleware : IMiddleware
     {
-        private readonly IDeveloperService _developerService;
-        public CustomAccessManagementMiddleware(IDeveloperService developerService)
-        {
-            _developerService = developerService;
-        }
         public async Task InvokeAsync(HttpContext context, RequestDelegate next)
         {
             try
             {
-                await verifyUserAccess(context);
+                VerifyUserAccess(context);
                 await next(context);
             }
-            catch (Exception ex)
+            catch (UnauthorizedAccessException ex)
             {
-                throw ex;
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                await context.Response.WriteAsync(ex.Message);
             }
         }
-        private async Task verifyUserAccess(HttpContext context)
+
+        private void VerifyUserAccess(HttpContext context)
         {
-            string authEndpoint = @"^/api/v\d+/auth/token$";
-            Regex authRegex = new Regex(authEndpoint, RegexOptions.IgnoreCase);
-            bool isAuthRequest = authRegex.IsMatch(context.Request.Path.ToString()) && context.Request.Method == "POST";
+            // Allow open access to Swagger and auth endpoints
+            string path = context.Request.Path.ToString();
+            if (path.StartsWith("/swagger") || path.Contains("/auth"))
+                return;
 
-            var userClaimId = context.User.Claims.FirstOrDefault(claim => claim.Type == "User_id")?.Value;
-            DeveloperModel? user = null;
-            if (int.TryParse(userClaimId, out var user_id))
+            // Check authentication
+            if (!context.User.Identity?.IsAuthenticated ?? true)
             {
-                user = await _developerService.GetDeveloperAsync(user_id);
+                throw new UnauthorizedAccessException("User is not authenticated");
             }
-            if (context.Request.Path.ToString().StartsWith("/api/v2/") && !isAuthRequest)
-            {
-                if (user != null)
-                {
-                    var routeUserId = int.TryParse($"{context.Request.RouteValues["user_id"]}", out var routeId) ? routeId : 0;
-                    var queryUserId = int.TryParse($"{context.Request.Query["user_id"]}", out var queryId) && !context.Request.Path.ToString().EndsWith("/audit/logs") ? queryId : 0;
 
-                    if (user.Role.Trim().ToUpper() != "ADMIN" && user.Id != routeUserId && user.Id != queryUserId)
-                    {
-                        throw new UnauthorizedAccessException("Insufficient permissions");
-                    }
-                }
-                else
-                {
-                    throw new UnauthorizedAccessException("Invalid access token");
-                }
+            // If you want to restrict based on role:
+            // Example: Only admins can create or delete events
+            if ((context.Request.Method == "POST" || context.Request.Method == "DELETE") &&
+                !context.User.IsInRole("Admin"))
+            {
+                throw new UnauthorizedAccessException("Insufficient permissions");
             }
         }
     }

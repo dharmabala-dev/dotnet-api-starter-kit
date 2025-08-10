@@ -1,21 +1,14 @@
-﻿using Microsoft.EntityFrameworkCore;
-using APIStarterX.Models;
+﻿using ApiStarterX.Models;
+using Microsoft.EntityFrameworkCore;
 
-namespace APIStarterX.Data
+namespace ApiStarterX.Data
 {
-    public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+    public class AppDbContext : DbContext
     {
-        public DbSet<APIStarterX.Models.DeveloperModel> DeveloperModel { get; set; } = default!;
-        public DbSet<APIStarterX.Models.TrainingModel> TrainingModel { get; set; } = default!;
-        public DbSet<APIStarterX.Models.AuditLogModel> AuditLogs { get; set; } = default!;
+        public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
-        {
-            base.OnModelCreating(modelBuilder);
-
-            // Configure owned types
-            modelBuilder.Entity<AuditLogModel>().OwnsOne(a => a.RequestInfo);
-            modelBuilder.Entity<AuditLogModel>().OwnsOne(a => a.ResponseInfo);
-        }
+        // existing DbSets you had (e.g. AuditLog) - keep them
+   
+        public DbSet<Event> Events { get; set; } = null!;
     }
 }
