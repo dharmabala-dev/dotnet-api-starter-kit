@@ -1,4 +1,8 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using ApiStarterX.Services;
+using Microsoft.AspNetCore.Http;
+using System;
+using System.Linq;
+using System.Security.Claims;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
@@ -6,40 +10,113 @@ namespace ApiStarterX.Middlewares
 {
     public class CustomAccessManagementMiddleware : IMiddleware
     {
+        private readonly IEventService _eventService;
+
+        public CustomAccessManagementMiddleware(IEventService eventService)
+        {
+            _eventService = eventService;
+        }
+
         public async Task InvokeAsync(HttpContext context, RequestDelegate next)
         {
-            try
+            // Note: ExceptionHandlingMiddleware should wrap this in pipeline.
+            await VerifyUserAccess(context);
+            await next(context);
+        }
+
+        private async Task VerifyUserAccess(HttpContext context)
+        {
+            var path = context.Request.Path.Value?.ToLowerInvariant() ?? string.Empty;
+            var method = context.Request.Method;
+
+            // Allow open endpoints: swagger, static, health checks, auth endpoints
+            if (path.StartsWith("/swagger") ||
+                path.StartsWith("/api/auth") ||
+                path.StartsWith("/health") ||
+                path.StartsWith("/favicon"))
             {
-                VerifyUserAccess(context);
-                await next(context);
+                return;
             }
-            catch (UnauthorizedAccessException ex)
+
+            // Public: GET /api/v1/events and GET /api/v1/events/{id}
+            if (method == HttpMethods.Get && Regex.IsMatch(path, @"^/api/v1/event(s)?(/?\d*)?$"))
             {
-                context.Response.StatusCode = StatusCodes.Status403Forbidden;
-                await context.Response.WriteAsync(ex.Message);
+                return;
+            }
+
+            // Create event: POST /api/v1/events -> Admin or Organizer
+            if (method == HttpMethods.Post && Regex.IsMatch(path, @"^/api/v1/event(s)?/?$"))
+            {
+                EnsureAuthenticated(context);
+                EnsureInRoles(context, "Admin", "Organizer");
+                return;
+            }
+            // Update/Delete event: PUT or DELETE /api/v1/events/{id}
+            if ((method == HttpMethods.Put || method == HttpMethods.Delete) &&
+                Regex.IsMatch(path, @"^/api/v1/event(s)?/\d+/?$"))
+            {
+                EnsureAuthenticated(context);
+
+                // Admin can do anything
+                if (context.User.IsInRole("Admin")) return;
+
+                // Organizer: only if owner
+                if (context.User.IsInRole("Organizer"))
+                {
+                    var id = ExtractIdFromPath(path);
+                    if (id <= 0) throw new UnauthorizedAccessException("Unauthorized");
+
+                    var ev = await _eventService.GetByIdAsync(id);
+                    if (ev == null) throw new KeyNotFoundException("Event not found");
+
+                    var userIdClaim = context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                    if (!int.TryParse(userIdClaim, out var uid)) throw new UnauthorizedAccessException("Unauthorized");
+
+                    if (ev.CreatedByUserId == uid) return;
+
+                    throw new UnauthorizedAccessException("Insufficient permissions");
+                }
+
+                throw new UnauthorizedAccessException("Insufficient permissions");
+            }
+
+            // Register for event: POST /api/v1/events/{id}/register -> User only
+            if (method == HttpMethods.Post && Regex.IsMatch(path, @"^/api/v1/events/\d+/register/?$"))
+            {
+                EnsureAuthenticated(context);
+                if (!context.User.IsInRole("User"))
+                    throw new UnauthorizedAccessException("Insufficient permissions");
+                return;
+            }
+
+            // Default: any other /api/* endpoint requires authentication
+            if (path.StartsWith("/api/"))
+            {
+                EnsureAuthenticated(context);
             }
         }
 
-        private void VerifyUserAccess(HttpContext context)
+        private void EnsureAuthenticated(HttpContext context)
         {
-            // Allow open access to Swagger and auth endpoints
-            string path = context.Request.Path.ToString();
-            if (path.StartsWith("/swagger") || path.Contains("/auth"))
-                return;
+            if (context.User?.Identity?.IsAuthenticated != true)
+                throw new UnauthorizedAccessException("Unauthorized");
+        }
 
-            // Check authentication
-            if (!context.User.Identity?.IsAuthenticated ?? true)
-            {
-                throw new UnauthorizedAccessException("User is not authenticated");
-            }
+        private void EnsureInRoles(HttpContext context, params string[] roles)
+        {
+            foreach (var r in roles)
+                if (context.User.IsInRole(r)) return;
 
-            // If you want to restrict based on role:
-            // Example: Only admins can create or delete events
-            if ((context.Request.Method == "POST" || context.Request.Method == "DELETE") &&
-                !context.User.IsInRole("Admin"))
-            {
-                throw new UnauthorizedAccessException("Insufficient permissions");
-            }
+            throw new UnauthorizedAccessException("Insufficient permissions");
+        }
+
+        private int ExtractIdFromPath(string path)
+        {
+            var parts = path.TrimEnd('/').Split('/');
+            // last segment is id for /api/v1/events/{id}
+            if (parts.Length == 0) return 0;
+            var last = parts.Last();
+            return int.TryParse(last, out var id) ? id : 0;
         }
     }
 }

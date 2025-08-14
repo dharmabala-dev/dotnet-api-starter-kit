@@ -18,43 +18,30 @@ namespace ApiStarterX.Middlewares
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "An unhandled exception occurred");
+                Log.Error(ex, "Unhandled exception");
 
-                var problem = GetProblemDetails(ex);
+                var (status, title) = ex switch
+                {
+                    UnauthorizedAccessException u => (u.Message == "Unauthorized" ? HttpStatusCode.Unauthorized : HttpStatusCode.Forbidden, u.Message),
+                    ArgumentException => (HttpStatusCode.BadRequest, "Bad Request"),
+                    KeyNotFoundException => (HttpStatusCode.NotFound, "Not Found"),
+                    _ => (HttpStatusCode.InternalServerError, "Internal Server Error")
+                };
 
-                context.Response.StatusCode = (int)problem.Status;
+                context.Response.StatusCode = (int)status;
                 context.Response.ContentType = "application/json";
 
-                string json = JsonSerializer.Serialize(problem);
+                var problem = new ProblemDetails
+                {
+                    Status = (int)status,
+                    Title = title,
+                    Detail = ex.Message,
+                    Type = ex.GetType().Name
+                };
+
+                var json = JsonSerializer.Serialize(problem);
                 await context.Response.WriteAsync(json);
             }
-        }
-
-        private static ProblemDetails GetProblemDetails(Exception exception)
-        {
-            var statusCode = exception switch
-            {
-                UnauthorizedAccessException => HttpStatusCode.Forbidden,
-                ArgumentException => HttpStatusCode.BadRequest,
-                KeyNotFoundException => HttpStatusCode.NotFound,
-                _ => HttpStatusCode.InternalServerError
-            };
-
-            var title = exception switch
-            {
-                UnauthorizedAccessException => "Forbidden",
-                ArgumentException => "Bad Request",
-                KeyNotFoundException => "Not Found",
-                _ => "Internal Server Error"
-            };
-
-            return new ProblemDetails
-            {
-                Status = (int)statusCode,
-                Title = title,
-                Type = exception.GetType().Name,
-                Detail = exception.Message
-            };
         }
     }
 }

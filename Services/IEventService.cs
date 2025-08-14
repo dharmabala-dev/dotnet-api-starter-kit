@@ -1,13 +1,15 @@
 ﻿using ApiStarterX.Models;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace ApiStarterX.Services
 {
     public interface IEventService
     {
-        Task<IEnumerable<Event>> GetAllEventsAsync();
-        Task<Event> GetEventByIdAsync(int id);
-        Task<Event> CreateEventAsync(Event newEvent);
-        Task<bool> UpdateEventAsync(int id, Event updatedEvent);
-        Task<bool> DeleteEventAsync(int id);
+        Task<IEnumerable<EventModel>> GetAllAsync();
+        Task<EventModel?> GetByIdAsync(int id);
+        Task<EventModel> CreateAsync(EventModel ev);
+        Task<bool> UpdateAsync(int id, EventModel ev);
+        Task<bool> DeleteAsync(int id);
     }
 }

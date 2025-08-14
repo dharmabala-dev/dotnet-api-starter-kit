@@ -1,55 +1,44 @@
 ﻿using ApiStarterX.Data;
 using ApiStarterX.Models;
-using ApiStarterX.Services;
 using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace ApiStarterX.Services
 {
     public class EventService : IEventService
     {
-        private readonly AppDbContext _context;
+        private readonly AppDbContext _ctx;
+        public EventService(AppDbContext ctx) => _ctx = ctx;
 
-        public EventService(AppDbContext context)
+        public async Task<IEnumerable<EventModel>> GetAllAsync() => await _ctx.Events.ToListAsync();
+        public async Task<EventModel?> GetByIdAsync(int id) => await _ctx.Events.FindAsync(id);
+
+        public async Task<EventModel> CreateAsync(EventModel ev)
         {
-            _context = context;
+            _ctx.Events.Add(ev);
+            await _ctx.SaveChangesAsync();
+            return ev;
         }
 
-        public async Task<IEnumerable<Event>> GetAllEventsAsync()
-        {
-            return await _context.Events.ToListAsync();
-        }
 
-        public async Task<Event> GetEventByIdAsync(int id)
+        public async Task<bool> UpdateAsync(int id, EventModel ev)
         {
-            return await _context.Events.FindAsync(id);
-        }
-
-        public async Task<Event> CreateEventAsync(Event newEvent)
-        {
-            _context.Events.Add(newEvent);
-            await _context.SaveChangesAsync();
-            return newEvent;
-        }
-
-        public async Task<bool> UpdateEventAsync(int id, Event updatedEvent)
-        {
-            var existing = await _context.Events.FindAsync(id);
+            var existing = await _ctx.Events.FindAsync(id);
             if (existing == null) return false;
-
-            existing.Name = updatedEvent.Name;
-            existing.Date = updatedEvent.Date;
-            existing.Location = updatedEvent.Location;
-            await _context.SaveChangesAsync();
+            existing.Name = ev.Name;
+            existing.Date = ev.Date;
+            existing.Location = ev.Location;
+            await _ctx.SaveChangesAsync();
             return true;
         }
 
-        public async Task<bool> DeleteEventAsync(int id)
+        public async Task<bool> DeleteAsync(int id)
         {
-            var existing = await _context.Events.FindAsync(id);
+            var existing = await _ctx.Events.FindAsync(id);
             if (existing == null) return false;
-
-            _context.Events.Remove(existing);
-            await _context.SaveChangesAsync();
+            _ctx.Events.Remove(existing);
+            await _ctx.SaveChangesAsync();
             return true;
         }
     }

@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Ranjith Gopalakrishnan",
+  "classifications": [ "Web", "MVC", "EventManagement" ],
+  "identity": "EventManagement.Template.CSharp",
+  "name": "Event Management Project Template",
+  "shortName": "eventmgmt",
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "sourceName": "ApiStarterX",
+  "preferNameDirectory": true
+}

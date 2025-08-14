@@ -1,63 +1,128 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using ApiStarterX.Models;
+﻿using ApiStarterX.Models;
 using ApiStarterX.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Linq;
+using System.Security.Claims;
 using System.Threading.Tasks;
-using System.Collections.Generic;
+using YourNamespace.Models;
 
-namespace ApiStarterX.Controllers
+namespace ApiStarterX.Controllers.v1
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/v1/[controller]")]
     public class EventController : ControllerBase
     {
+        //private readonly IEventService _events;
+        private readonly IAuditService _audit;
         private readonly IEventService _eventService;
 
-        public EventController(IEventService eventService)
+        //public EventController(IEventService eventService)
+        //{
+        //    _eventService = eventService;
+        //}
+        public EventController(IEventService eventService,/*IEventService events,*/ IAuditService audit)
         {
+            //_events = events;
             _eventService = eventService;
+            _audit = audit;
+           
         }
 
-        // GET: api/event
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Event>>> GetAllEvents()
-        {
-            var events = await _eventService.GetAllEventsAsync();
-            return Ok(events);
-        }
-
-        // GET: api/event/{id}
+        //public async Task<IActionResult> GetAll() => Ok(await _events.GetAllAsync());
+        public async Task<IActionResult> GetAll() => Ok(await _eventService.GetAllAsync());
         [HttpGet("{id}")]
-        public async Task<ActionResult<Event>> GetEventById(int id)
+        public async Task<IActionResult> Get(int id)
         {
-            var evt = await _eventService.GetEventByIdAsync(id);
-            if (evt == null) return NotFound();
-            return Ok(evt);
+            //var ev = await _events.GetByIdAsync(id);
+            var ev = await _eventService.GetByIdAsync(id);
+            if (ev == null) return NotFound();
+            return Ok(ev);
         }
 
-        // POST: api/event
+        // create: Admin or Organizer
+        [Authorize(Roles = "Organizer")]
         [HttpPost]
-        public async Task<ActionResult<Event>> CreateEvent(Event newEvent)
+        public async Task<IActionResult> CreateEvent([FromBody] EventCreateRequest request)
         {
-            var createdEvent = await _eventService.CreateEventAsync(newEvent);
-            return CreatedAtAction(nameof(GetEventById), new { id = createdEvent.Id }, createdEvent);
+
+
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            int createdByUserId = int.TryParse(userIdStr, out var uid) ? uid : 0;
+
+            var eventEntity = new EventModel
+            {
+                Name = request.Name,
+                Date = request.Date,
+                Location = request.Location,
+                CreatedByUserId = createdByUserId
+            };
+
+            var createdEvent = await _eventService.CreateAsync(eventEntity);
+            return Ok(createdEvent);
         }
 
-        // PUT: api/event/{id}
+
+        // update: Admin or Organizer(owner)
+        [Authorize(Roles = "Admin,Organizer")]
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateEvent(int id, Event updatedEvent)
+        public async Task<IActionResult> Update(int id, [FromBody] EventModel ev)
         {
-            var success = await _eventService.UpdateEventAsync(id, updatedEvent);
-            if (!success) return NotFound();
+            //var existing = await _events.GetByIdAsync(id);
+            var existing = await _eventService.GetByIdAsync(id);
+            if (existing == null) return NotFound();
+
+            // if organizer, must be owner
+            if (User.IsInRole("Organizer"))
+            {
+                var userIdStr = User.Claims.FirstOrDefault(c => c.Type == "UserId")?.Value;
+                var uid = int.TryParse(userIdStr, out var t) ? t : 0;
+                if (existing.CreatedByUserId != uid && !User.IsInRole("Admin"))
+                    return Forbid();
+            }
+            var ok = await _eventService.UpdateAsync(id, ev);
+            //var ok = await _events.UpdateAsync(id, ev);
+            if (!ok) return NotFound();
+
+            var userName = User.Identity?.Name ?? "system";
+            await _audit.LogAsync(userName, "UPDATE", nameof(EventModel), id.ToString(), $"Updated {ev.Name}");
             return NoContent();
         }
 
-        // DELETE: api/event/{id}
+        // delete: Admin or Organizer(owner)
+        [Authorize(Roles = "Admin,Organizer")]
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteEvent(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            var success = await _eventService.DeleteEventAsync(id);
-            if (!success) return NotFound();
+            var existing = await _eventService.GetByIdAsync(id);
+            //var existing = await _events.GetByIdAsync(id);
+            if (existing == null) return NotFound();
+
+            if (User.IsInRole("Organizer"))
+            {
+                var userIdStr = User.Claims.FirstOrDefault(c => c.Type == "UserId")?.Value;
+                var uid = int.TryParse(userIdStr, out var t) ? t : 0;
+                if (existing.CreatedByUserId != uid && !User.IsInRole("Admin"))
+                    return Forbid();
+            }
+            var ok = await _eventService.DeleteAsync(id);
+            //var ok = await _events.DeleteAsync(id);
+            if (!ok) return NotFound();
+
+            var userName = User.Identity?.Name ?? "system";
+            await _audit.LogAsync(userName, "DELETE", nameof(EventModel), id.ToString(), $"Deleted {existing.Name}");
             return NoContent();
+        }
+
+        // register for event (user only) - we'll add registration later
+        [Authorize(Roles = "User")]
+        [HttpPost("{id}/register")]
+        public async Task<IActionResult> RegisterForEvent(int id)
+        {
+            // placeholder: registration implementation will go here (next step)
+            return StatusCode(501, "Registration endpoint not implemented yet");
         }
     }
 }

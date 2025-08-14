@@ -1,5 +1,5 @@
-﻿using ApiStarterX.Models;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
+using ApiStarterX.Models;
 
 namespace ApiStarterX.Data
 {
@@ -7,8 +7,20 @@ namespace ApiStarterX.Data
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
-        // existing DbSets you had (e.g. AuditLog) - keep them
-   
-        public DbSet<Event> Events { get; set; } = null!;
+        public DbSet<EventModel> Events { get; set; }
+        public DbSet<UserModel> Users { get; set; }
+        public DbSet<Registration> Registrations { get; set; }
+        public DbSet<AuditLogModel> AuditLogs { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            // Registration → Event relationship
+            modelBuilder.Entity<Registration>()
+                .HasOne(r => r.Event)
+                .WithMany()
+                .HasForeignKey(r => r.EventId);
+        }
     }
 }
