@@ -1,0 +1,394 @@
+openapi: 3.0.4
+info:
+  title: Developer Portal API
+  description: API spec for developer onboarding and authentication
+  version: 2.0.0
+servers:
+  - url: /api/v2
+paths:
+  /auth/token:
+    post:
+      tags: [Auth]
+      summary: Generate JWT token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequestModel'
+      responses:
+        '200':
+          description: JWT token generated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponseModel'
+        '401':
+          description: Invalid credentials
+
+  /developer:
+    get:
+      tags: [Developer]
+      summary: Get all developers (optionally filter by role)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: role
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of developers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DeveloperModel'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Insufficient permissions
+
+    post:
+      tags: [Developer]
+      summary: Create a new developer
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeveloperModel'
+      responses:
+        '201':
+          description: Developer created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Insufficient permissions
+
+  /developer/{user_id}:
+    get:
+      tags: [Developer]
+      summary: Get a developer by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Developer found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeveloperModel'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Insufficient permissions       
+        '404':
+          description: Developer not found
+
+    put:
+      tags: [Developer]
+      summary: Update a developer by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeveloperModel'
+      responses:
+        '200':
+          description: Developer updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeveloperModel'
+        '400':
+          description: ID mismatch or invalid data
+        '401':
+          description: Unauthorized
+        '403':
+          description: Insufficient permissions
+        '404':
+          description: Developer not found
+
+    delete:
+      tags: [Developer]
+      summary: Delete a developer by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Developer deleted
+        '401':
+          description: Unauthorized
+        '403':
+          description: Insufficient permissions
+        '404':
+          description: Developer not found
+
+  /training:
+    get:
+      tags: [Training]
+      summary: Get all trainings (optionally filter by user_id)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: user_id
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of trainings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TrainingModel'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Insufficient permissions
+
+    post:
+      tags: [Training]
+      summary: Create a training module
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrainingModel'
+      responses:
+        '201':
+          description: Training created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Insufficient permissions
+
+  /training/{id}:
+    get:
+      tags: [Training]
+      summary: Get a training by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Training found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingModel'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Insufficient permissions
+        '404':
+          description: Training not found
+
+    put:
+      tags: [Training]
+      summary: Update a training
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrainingModel'
+      responses:
+        '200':
+          description: Training updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingModel'
+        '400':
+          description: ID mismatch or invalid data
+        '401':
+          description: Unauthorized
+        '403':
+          description: Insufficient permissions
+        '404':
+          description: Training not found
+
+    delete:
+      tags: [Training]
+      summary: Delete a training
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Deleted successfully
+        '401':
+          description: Unauthorized
+        '403':
+          description: Insufficient permissions
+        '404':
+          description: Training not found
+
+  /audit/logs:
+    get:
+      tags: [Audit]
+      summary: Get all audit logs
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of audit logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AuditLogModel'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Insufficient permissions
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    LoginRequestModel:
+      type: object
+      required: [userName, password]
+      properties:
+        userName:
+          type: string
+        password:
+          type: string
+
+    LoginResponseModel:
+      type: object
+      properties:
+        userName:
+          type: string
+        accessToken:
+          type: string
+        expiresIn:
+          type: integer
+
+    DeveloperModel:
+      type: object
+      required: [fullName, email, password]
+      properties:
+        id:
+          type: integer
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+        role:
+          type: string
+        dateOfJoining:
+          type: string
+          format: date
+
+    TrainingModel:
+      type: object
+      required: [moduleName, assignedDate, developerId]
+      properties:
+        id:
+          type: integer
+        moduleName:
+          type: string
+        isCompleted:
+          type: boolean
+        assignedDate:
+          type: string
+          format: date
+        developerId:
+          type: integer
+
+    AuditLogModel:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+          nullable: true
+        requestInfo:
+          $ref: '#/components/schemas/RequestInfo'
+        responseInfo:
+          $ref: '#/components/schemas/ResponseInfo'
+        createdAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    RequestInfo:
+      type: object
+      properties:
+        method:
+          type: string
+        path:
+          type: string
+        query:
+          type: string
+
+    ResponseInfo:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+        message:
+          type: string
+          nullable: true
